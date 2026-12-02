@@ -1,8 +1,8 @@
 /* usnish.xyz home, round 7: the party wall. Scene geometry lives in the inline SVG; this file places the
    real text and links on it. Desktop works in scene units of --s (1 at 1440x900), the phone in --u (1 at 390 wide). */
-@font-face { font-family: "Overpass"; src: url("../fonts/overpass-latin-wght.woff2") format("woff2-variations"), url("../fonts/overpass-latin-wght.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'Anek Bangla Sign'; src: url('../fonts/anek-bangla/AnekBangla-SemiCondensed-VF.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
-@font-face { font-family: 'Baloo Da 2'; src: url('../fonts/baloo-da-2/BalooDa2-VF.woff2') format('woff2'); font-weight: 500 800; font-display: swap; }
+/* type (12/2, Ush: "pick a more modern font"): Figtree for all Latin text, Hind Siliguri for the Bengali */
+@font-face { font-family: "Figtree"; src: url("../fonts/figtree/figtree-latin-wght.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Hind Siliguri"; src: url("../fonts/hind-siliguri/hind-siliguri-600-sub.woff2") format("woff2"); font-weight: 400 800; unicode-range: U+0020, U+0980-09FF, U+200C-200D, U+25CC; font-display: swap; }   /* one weight (600), subset to the site's Bengali strings; the range stops faux bold */
 
 :root {
   color-scheme: light;
@@ -18,7 +18,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--wall); }
-body { color: var(--ink); font-family: "Overpass", ui-sans-serif, system-ui, sans-serif; font-weight: 400; font-kerning: normal; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { color: var(--ink); font-family: "Figtree", ui-sans-serif, system-ui, sans-serif; font-weight: 400; font-kerning: normal; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 
 .stage { position: relative; overflow: hidden; }
 .scene svg { position: absolute; display: block; }
@@ -42,7 +42,7 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .name {
   display: block; margin: 0 0 0 -10px; border: 0; background: none; cursor: help;
   min-height: 44px; padding: calc(8 * var(--b)) 10px calc(4 * var(--b));
-  font: 700 calc(40 * var(--b)) / 1 'Anek Bangla Sign', 'Overpass', sans-serif;
+  font: 700 calc(35 * var(--b)) / 1.05 'Figtree', sans-serif; letter-spacing: -.012em;
   color: var(--board-letter); white-space: nowrap;
   text-decoration: none;   /* r8: the dotted underline read as a spellcheck squiggle; the tag opens on hover, focus or tap */
   border-radius: 3px;
@@ -51,7 +51,7 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .name:focus-visible { outline: 2.4px solid var(--board-letter); outline-offset: 2px; }
 .name-bn {
   position: absolute; left: calc(44 * var(--b)); right: 0; top: calc(78 * var(--b)); margin: 0; text-align: left;
-  font: 600 calc(28 * var(--b)) / 1.25 'Anek Bangla Sign', sans-serif; font-synthesis: none;
+  font: 600 calc(26 * var(--b)) / 1.3 'Hind Siliguri', sans-serif; font-synthesis: none;
   color: var(--board-letter); white-space: nowrap;
 }
 .tip {
@@ -59,7 +59,7 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
   white-space: nowrap; padding: 10px 14px 8px;
   background: var(--plaster); color: var(--ink);
   border: 1.4px solid var(--ink); border-radius: 2px;
-  font: 600 16px/1.1 "Overpass", sans-serif; letter-spacing: .03em;
+  font: 600 16px/1.1 "Figtree", sans-serif; letter-spacing: .01em;
   pointer-events: none; opacity: 0; visibility: hidden; display: none;
   transform: translate(0, 4px);
   transition: opacity .16s var(--ease), transform .16s var(--ease), visibility 0s linear .16s;
@@ -91,7 +91,7 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .kite .tail { transform-box: fill-box; transform-origin: 50% 0; }
 .kite .lab {
   position: absolute; left: var(--lx); top: var(--ly); transform: translate(-50%, -50%);
-  font: 600 var(--lab, 16px) / 1 "Overpass", sans-serif; letter-spacing: .01em; white-space: nowrap;
+  font: 600 var(--lab, 16px) / 1 "Figtree", sans-serif; letter-spacing: 0; white-space: nowrap;
   text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: .18em;
 }
 .kite:hover .lab, .kite:focus-visible .lab { text-decoration-color: currentColor; }

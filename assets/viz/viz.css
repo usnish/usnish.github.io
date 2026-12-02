@@ -25,9 +25,9 @@ main {
 }
 @media (max-width: 1215px) { main { margin-left: 18px; margin-right: 18px; } }
 /* prose and titles in the site's faces; svg text keeps the system stack it was measured with */
-header h1 { font-family: "Anek Bangla Sign", "Overpass", sans-serif; font-weight: 700; letter-spacing: 0; }
-header .lede, header .byline, .back, .big, section.chart > p, section.about { font-family: "Overpass", ui-sans-serif, system-ui, sans-serif; }
-section.chart h2, section.about h2 { font-family: "Anek Bangla Sign", "Overpass", sans-serif; font-weight: 600; }
+header h1 { font-family: "Figtree", ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -.01em; }
+header .lede, header .byline, .back, .big, section.chart > p, section.about { font-family: "Figtree", ui-sans-serif, system-ui, sans-serif; }
+section.chart h2, section.about h2 { font-family: "Figtree", ui-sans-serif, system-ui, sans-serif; font-weight: 700; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--accent-dark); text-decoration: underline; text-underline-offset: 3px; }
 .back { font-size: 15px; font-weight: 600; color: var(--fg); display: inline-block; padding-block: 12px; margin-top: -12px; margin-bottom: 2px; /* 44px hit area, same layout */ text-decoration: underline 1.5px var(--fg); text-underline-offset: 3px; }
