@@ -16,7 +16,7 @@ body.wl { display: flex; flex-direction: column; min-height: 100vh; overflow-x: 
 .floor { position: relative; display: grid; grid-template-columns: 400px minmax(0, 60ch); gap: 0 34px; align-items: start; padding: 50px 0 36px; }
 .floor::before { content: ""; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 40px; background: url("/assets/kite/inner/course.svg") 0 0 / 1440px 40px repeat-x; }
 .win { position: relative; display: block; width: 400px; aspect-ratio: 400 / 240; text-decoration: none; }
-.win-shot { position: absolute; left: 17.5%; top: 24.1667%; width: 57%; height: 50%; object-fit: cover; object-position: 0 0; background: #3f3b5c; }
+.win-shot { position: absolute; left: 17.5%; top: 24.1667%; width: 57%; height: 50%; object-fit: cover; object-position: 50% 50%; background: #3f3b5c; }   /* r8: crops of each chart, whites baked to plaster */
 .floor.shut .win-shot { visibility: hidden; }
 .win-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .floor-text { padding-top: 26px; }
@@ -33,7 +33,7 @@ body.wl { display: flex; flex-direction: column; min-height: 100vh; overflow-x: 
 /* ---------- 404 ---------- */
 .lost { display: flex; flex-direction: column; padding-top: 4px; }
 .lost-wall { display: block; width: 100%; height: auto; overflow: visible; }
-.lost-row { display: flex; align-items: center; gap: 56px; margin-top: -54px; padding: 0 0 20px 64px; position: relative; }
+.lost-row { display: flex; align-items: center; gap: 56px; margin-top: -54px; padding: 0 0 20px 0; position: relative; }   /* r8: plate under the name board */
 .lost-plate { flex: none; width: 264px; height: auto; overflow: visible; }
 .lost-text h1 { font: 700 46px/1.1 var(--wl-anek); margin: 0 0 12px; }
 .lost-text p { margin: 0 0 8px; max-width: 36ch; }
@@ -45,7 +45,7 @@ body.wl { display: flex; flex-direction: column; min-height: 100vh; overflow-x: 
   .projects h1 { font-size: 48px; }
   .hn-plate { left: auto; right: 4px; top: 2px; width: 62px; }
   .storey-title { font-size: 24px; margin-top: 40px; }
-  .floor { grid-template-columns: minmax(0, 1fr); padding: 40px 0 22px; }
+  .floor { grid-template-columns: minmax(0, 1fr); padding: 30px 0 14px; }
   .win { width: 100%; max-width: 400px; }
   .floor-text { padding-top: 8px; }
   .project-title { font-size: 24px; }
@@ -60,3 +60,18 @@ body.wl { display: flex; flex-direction: column; min-height: 100vh; overflow-x: 
 .upper-wall .sh { fill: #74617d; stroke: none; opacity: .5; mix-blend-mode: multiply; }
 .projects-top { position: static; }
 @media (max-width: 1100px) { .upper-wall { display: none; } }
+
+/* r8: a window opens a little wider when you reach for it (or its title), and the title's line thickens */
+.win-art .lf { transform-box: fill-box; transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.win-art .lf-l { transform-origin: 100% 50%; }
+.win-art .lf-r { transform-origin: 0 50%; }
+.floor:has(.win:hover, .win:focus-visible, .project-title a:hover) .lf { transform: scaleX(1.18); }
+.floor:has(.win:hover, .win:focus-visible) .project-title a { text-decoration-thickness: 2.5px; }
+.win:focus-visible { outline: 2.4px solid var(--wl-ink); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .win-art .lf { transition: none; } }
+/* r8: the foot of the projects page hands you back */
+.proj-end { display: flex; justify-content: space-between; margin: 34px 0 0; font: 600 15px/1 var(--wl-sans); }
+.proj-end a { padding: 12px 0; }
+/* r8: the snagged kite on the 404 sways a little on its bridle */
+@media (prefers-reduced-motion: no-preference) { .lost-kite { animation: sway 5s ease-in-out infinite alternate; } }
+@keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
