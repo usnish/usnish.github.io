@@ -1,0 +1,169 @@
+/* usnish.xyz home, round 7: the party wall. Scene geometry lives in the inline SVG; this file places the
+   real text and links on it. Desktop works in scene units of --s (1 at 1440x900), the phone in --u (1 at 390 wide). */
+@font-face { font-family: "Overpass"; src: url("../fonts/overpass-latin-wght.woff2") format("woff2-variations"), url("../fonts/overpass-latin-wght.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Anek Bangla Sign'; src: url('../fonts/anek-bangla/AnekBangla-SemiCondensed-VF.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: 'Baloo Da 2'; src: url('../fonts/baloo-da-2/BalooDa2-VF.woff2') format('woff2'); font-weight: 500 800; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --ink: #252b4c;
+  --wall: #e6cfa4;
+  --wall-shade: #c9a986;
+  --plaster: #f1e3c4;
+  --board: #2e3561;
+  --board-letter: #f3e5c9;
+  --sky: #8fbad8;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--wall); }
+body { color: var(--ink); font-family: "Overpass", ui-sans-serif, system-ui, sans-serif; font-weight: 400; font-kerning: normal; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+.stage { position: relative; overflow: hidden; }
+.scene svg { position: absolute; display: block; }
+.sh { fill: #74617d; opacity: .5; mix-blend-mode: multiply; }
+svg [fill]:not([fill="none"]), .sh { stroke: none; }
+
+/* the tooth: one 256px noise tile, multiplied faintly over everything */
+.tooth {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none; mix-blend-mode: multiply; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .28 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- the name board ---------- */
+/* r8: the wind canvas (assets/kite/js/wind.js), over the scene and under the board, bio and kites */
+.wind { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.board { position: absolute; z-index: 3; }
+.board-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* r8: contents set flush left at 44 board units, just inside the bolts and the inner rule (Ush 12/2) */
+.sign { position: absolute; left: calc(44 * var(--b)); right: 0; top: calc(18 * var(--b)); margin: 0; text-align: left; font: inherit; z-index: 2; }
+.name-wrap { position: relative; display: inline-block; }
+.name {
+  display: block; margin: 0 0 0 -10px; border: 0; background: none; cursor: help;
+  min-height: 44px; padding: calc(8 * var(--b)) 10px calc(4 * var(--b));
+  font: 700 calc(40 * var(--b)) / 1 'Anek Bangla Sign', 'Overpass', sans-serif;
+  color: var(--board-letter); white-space: nowrap;
+  text-decoration: none;   /* r8: the dotted underline read as a spellcheck squiggle; the tag opens on hover, focus or tap */
+  border-radius: 3px;
+}
+.name:focus { outline: none; }
+.name:focus-visible { outline: 2.4px solid var(--board-letter); outline-offset: 2px; }
+.name-bn {
+  position: absolute; left: calc(44 * var(--b)); right: 0; top: calc(78 * var(--b)); margin: 0; text-align: left;
+  font: 600 calc(28 * var(--b)) / 1.25 'Anek Bangla Sign', sans-serif; font-synthesis: none;
+  color: var(--board-letter); white-space: nowrap;
+}
+.tip {
+  position: absolute; left: -10px; bottom: calc(100% + 10px); z-index: 7;
+  white-space: nowrap; padding: 10px 14px 8px;
+  background: var(--plaster); color: var(--ink);
+  border: 1.4px solid var(--ink); border-radius: 2px;
+  font: 600 16px/1.1 "Overpass", sans-serif; letter-spacing: .03em;
+  pointer-events: none; opacity: 0; visibility: hidden; display: none;
+  transform: translate(0, 4px);
+  transition: opacity .16s var(--ease), transform .16s var(--ease), visibility 0s linear .16s;
+}
+.name-wrap:not(.shut):hover .tip,
+.name-wrap:not(.shut) .name:focus-visible + .tip,
+.name-wrap.open .tip { display: block; opacity: 1; visibility: visible; transform: translate(0, 0); transition: opacity .16s var(--ease), transform .16s var(--ease), visibility 0s; }
+
+/* ---------- the bio, painted ground: the lit wall ---------- */
+.bio { position: absolute; z-index: 3; margin: 0; line-height: 1.55; text-wrap: pretty; }
+.bio p { margin: 0; }
+.bio .nw { white-space: nowrap; }
+.bio p + p { margin-top: .75em; }
+.bio a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; border-radius: 2px; }
+.bio a:hover { text-decoration-thickness: 2.5px; }
+.bio a:focus-visible { outline: 2.4px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- the five kites ---------- */
+.kites { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.kite {
+  position: absolute; display: block; pointer-events: auto;
+  translate: -50% -42.55%; transform-origin: 50% 42.55%;
+  color: var(--ink); text-decoration: none; border-radius: 6px; -webkit-tap-highlight-color: transparent;
+}
+.kite .art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kite .sp, .kite .ol { vector-effect: non-scaling-stroke; }
+.kite .sp { stroke-width: 1.4px; }
+.kite .ol { stroke-width: 2.4px; }
+.kite .tail { transform-box: fill-box; transform-origin: 50% 0; }
+.kite .lab {
+  position: absolute; left: var(--lx); top: var(--ly); transform: translate(-50%, -50%);
+  font: 600 var(--lab, 16px) / 1 "Overpass", sans-serif; letter-spacing: .01em; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: .18em;
+}
+.kite:hover .lab, .kite:focus-visible .lab { text-decoration-color: currentColor; }
+.kite:focus { outline: none; }
+.kite:focus-visible { outline: 2.4px solid var(--ink); outline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kite { animation: drift 9s ease-in-out infinite; animation-delay: calc(var(--i) * -1.9s); }
+  .kite .tail { animation: flutter 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * -.7s); }
+  .flap { animation: flap 7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+}
+@keyframes drift { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.4deg; } }
+@keyframes flutter { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@keyframes flap { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(1.2deg); } }
+
+/* ---------- desktop: the wall on the left, the open sky on the right ---------- */
+@media (min-width: 760px) {
+  /* r8: the scene never shrinks to fit a short window (it scrolls instead), and below 1180 wide the board and bio
+     lift off the scene by --lift so the bio, which cannot shrink below 17px, keeps above the string-course */
+  /* r8 (Ush 12/2: "zoom out, more buildings"): --z zooms the scene out and --c is the scene x at the window's centre,
+     moved right as it zooms so the wall keeps its share and the new buildings come into view */
+  .stage { --z: .94; --c: 744; --lift: max(0px, (1130px - 100vw) * .5); height: max(100vh, 600px, calc(62.5vw + var(--lift))); height: max(100svh, 600px, calc(62.5vw + var(--lift))); container-type: size; --s: calc(min(100cqw / 1440, 100cqh / 900) * var(--z)); }
+  .scene .scene-p { display: none; }
+  /* r8: in a window much taller than the scene (portrait tablets), the board and bio ride up to 60px below the top */
+  .board, .bio { --drop: max(0px, 100cqh - 900 * var(--s) - var(--lift) - 60px); }
+  .scene-d { width: calc(2440 * var(--s)); height: calc(3100 * var(--s)); left: calc(50cqw - (500 + var(--c)) * var(--s)); bottom: 0; }
+  .board { --b: var(--s); left: calc(50cqw + (72 - var(--c)) * var(--s)); top: calc(100cqh - 838 * var(--s) - var(--lift) - var(--drop)); width: calc(480 * var(--s)); height: calc(140 * var(--s)); }
+  .bio { left: calc(50cqw + (84 - var(--c)) * var(--s)); top: calc(100cqh - 640 * var(--s) - var(--lift) - var(--drop)); width: calc(496 * var(--s)); font-size: max(16px, calc(21.5 * var(--s))); }
+  .kite {
+    left: calc(50cqw + (var(--x) - var(--c)) * var(--s)); top: calc(100cqh - (900 - var(--y)) * var(--s));
+    width: calc(166 * var(--k) * var(--s)); height: calc(188 * var(--k) * var(--s));
+    transform: rotate(calc(var(--t) + var(--lean, 0deg))); --lab: max(16px, calc(20 * var(--s)));   /* r8: one label size; --lean set by wind.js */
+  }
+  .kite .art { transform: scaleX(var(--q)); }
+}
+@media (min-width: 960px) { .stage { --z: .88; --c: 768; } }
+@media (min-width: 1180px) { .stage { --z: .8; --c: 800; } }
+
+/* ---------- phone: the wall above, its jutting edge, then the sky and our parapet ---------- */
+@media (max-width: 759px) {
+  .stage { height: calc(100vw * 844 / 390); container-type: inline-size; --u: calc(100cqw / 390); }
+  .scene .scene-d { display: none; }
+  .scene-p { inset: 0; width: 100%; height: 100%; }
+  .board { --b: calc(var(--u) * .64); left: calc(24 * var(--u)); top: calc(46 * var(--u)); width: calc(307 * var(--u)); height: calc(89.6 * var(--u)); }   /* r8: a step smaller */
+  .bio { left: calc(30 * var(--u)); top: calc(164 * var(--u)); width: calc(330 * var(--u)); font-size: max(15px, calc(16 * var(--u))); }
+  .tip { bottom: calc(100% + 4px); top: auto; }   /* r8: above the name, so it no longer covers the Bengali line */
+  .kite {
+    left: calc(var(--px) * var(--u)); top: calc(var(--py) * var(--u));
+    width: calc(166 * var(--pk) * var(--u)); height: calc(188 * var(--pk) * var(--u));
+    transform: rotate(calc(var(--pt) + var(--lean, 0deg))); --lab: 15px;
+  }
+  .kite .art { transform: scaleX(var(--pq)); }
+  .kite .sp { stroke-width: 1.2px; }
+  .kite .ol { stroke-width: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip, .kite { transition: none !important; }
+}
+
+/* r8 (second review): a kite tugs up when you reach for it; focus thickens its own outline instead of a tilted box */
+.kite { transition: translate .22s var(--ease), scale .22s var(--ease); }
+.kite:hover, .kite:focus-visible { translate: -50% calc(-42.55% - 6px); scale: 1.05; }
+.kite:active { scale: 1.01; }
+.kite:hover .tail { animation-duration: 1.1s; }
+.kite:focus-visible { outline: none; }
+.kite:focus-visible .ol { stroke-width: 4.5px; }
+@media (forced-colors: active) { .kite:focus-visible { outline: 2px solid CanvasText; } }
+.bio a, .kite .lab { transition: text-decoration-thickness .12s ease, text-decoration-color .12s ease; }
+::selection { background: #e4af60; color: #252b4c; }
+/* r8: on first load the five kites rise into place, left to right */
+@media (prefers-reduced-motion: no-preference) {
+  .kite { animation: rise .7s var(--ease) backwards, drift 9s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms), calc(var(--i) * -1.9s); }
+}
+@keyframes rise { from { opacity: 0; translate: -50% calc(-42.55% + 20px); } to { opacity: 1; translate: -50% -42.55%; } }
