@@ -1,11 +1,9 @@
 /* usnish.xyz inner pages, round 7: the party wall. The shared shell for projects, 404 and the chart pages:
    the wall as page ground, and the header (the wall's coping against a strip of sky, the small name board,
    the five nav words). Nothing here sets a font on body or main, so chart label widths do not move. */
-@font-face { font-family: "Overpass"; src: url("../fonts/overpass-latin-wght.woff2") format("woff2-variations"), url("../fonts/overpass-latin-wght.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-/* Overpass draws its middle dot at the right edge of its advance, which swallows the space after it
-   ("MD ·November"). Take U+00B7 alone from a system face, so "MD · November" spaces evenly. */
-@font-face { font-family: "Overpass"; src: local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Segoe UI"), local("Roboto"); unicode-range: U+00B7; font-weight: 100 900; }
-@font-face { font-family: "Anek Bangla Sign"; src: url("../fonts/anek-bangla/AnekBangla-SemiCondensed-VF.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+/* type (12/2): Figtree for all Latin text, Hind Siliguri for the Bengali */
+@font-face { font-family: "Figtree"; src: url("../fonts/figtree/figtree-latin-wght.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Hind Siliguri"; src: url("../fonts/hind-siliguri/hind-siliguri-600-sub.woff2") format("woff2"); font-weight: 400 800; unicode-range: U+0020, U+0980-09FF, U+200C-200D, U+25CC; font-display: swap; }   /* one weight (600), subset to the site's Bengali strings; the range stops faux bold */
 
 :root {
   --wl-wall: #e6cfa4; --wl-shade: #c9a986; --wl-plaster: #f1e3c4;
@@ -13,8 +11,8 @@
   --wl-k-projects: #d96e53; --wl-k-papers: #8aadd7; --wl-k-code: #e4af60; --wl-k-photos: #db6883; --wl-k-linkedin: #5aa6b1;
   /* the tooth: the home's 256px noise tile, with the home's 50% opacity baked into its alpha so it can be a background layer */
   --wl-tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .28 0 0 0 .75 -.275'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --wl-sans: "Overpass", ui-sans-serif, system-ui, sans-serif;
-  --wl-anek: "Anek Bangla Sign", "Overpass", sans-serif;
+  --wl-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --wl-head: "Figtree", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* the wall: tooth multiplied over limewash strokes over the lit tone ("html body" outranks the chart pages' own body rule) */
@@ -34,8 +32,8 @@ html body {
 .wl-board { position: relative; display: block; flex: none; width: 216px; height: 62px; color: var(--wl-letter); text-decoration: none; border-radius: 2px; }
 .wl-board-art { position: absolute; left: -2px; top: -2px; width: 226px; height: 72px; overflow: visible; }
 .wl-en, .wl-bn { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; color: var(--wl-letter); }
-.wl-en { top: 11px; font: 700 21px/1 var(--wl-anek); }
-.wl-bn { top: 35px; font: 600 14px/1.15 "Anek Bangla Sign", sans-serif; font-synthesis: none; letter-spacing: 0; }
+.wl-en { top: 12px; font: 700 18px/1 var(--wl-head); letter-spacing: -.01em; }
+.wl-bn { top: 34px; font: 600 13.5px/1.15 "Hind Siliguri", sans-serif; font-synthesis: none; letter-spacing: 0; }
 .wl-board:hover .wl-en { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .wl-board:focus-visible { outline: 2.4px solid var(--wl-ink); outline-offset: 5px; }
 
@@ -67,8 +65,8 @@ html body {
   .wl-hd-in { padding: 62px 12px 4px; gap: 6px 0; display: block; }
   .wl-board { width: 194px; height: 56px; margin-left: 4px; }
   .wl-board-art { width: 203px; height: 64.7px; left: -1.8px; top: -1.8px; }
-  .wl-en { top: 10px; font-size: 19px; }
-  .wl-bn { top: 32px; font-size: 13.5px; }
+  .wl-en { top: 11px; font-size: 16px; }
+  .wl-bn { top: 31px; font-size: 12.5px; }
   .wl-nav { margin-top: 10px; }
   .wl-nav ul { justify-content: space-between; gap: 0; }
   .wl-nav a, .wl-nav a:hover { font-size: 16px; padding: 12px 4px 6px; text-decoration-thickness: 3px; text-underline-offset: 6px; }
@@ -90,10 +88,10 @@ html body .pc.price .v { color: #9c4419; }
 html body .stat .v.e { color: #9c4419; }
 
 /* r8 (second review): a real type scale on the chart pages, title 38 / section 23 / text 15 */
-html body main header h1 { font-size: 38px; line-height: 1.12; letter-spacing: 0; word-spacing: .06em; margin: 0 0 14px; text-wrap: balance; }
-html body main h2:not(:has(select)) { font-size: 23px; line-height: 1.2; font-weight: 700; margin-top: 6px; }
+html body main header h1 { font-size: 33px; line-height: 1.12; letter-spacing: 0; word-spacing: .06em; margin: 0 0 14px; text-wrap: balance; }
+html body main h2:not(:has(select)) { font-size: 20px; line-height: 1.2; font-weight: 700; margin-top: 6px; }
 html body main header .byline { margin: 10px 0 18px; letter-spacing: .02em; }
-@media (max-width: 640px) { html body main header h1 { font-size: 29px; } }
+@media (max-width: 640px) { html body main header h1 { font-size: 26px; } }
 /* r8: hover states ease instead of jumping (colour and thickness only, so they stay on under reduced motion) */
 .wl-nav a, .wl-main a, .wl-board .wl-en, main :is(p, cite, li, figcaption, small, td, blockquote) > a:not([class]) { transition: text-decoration-thickness .12s ease, text-underline-offset .12s ease; }
 .wl-nav a:hover { text-underline-offset: 5px; }
