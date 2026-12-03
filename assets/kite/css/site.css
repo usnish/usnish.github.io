@@ -105,9 +105,10 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .kite .lab {
   position: absolute; left: var(--lx); top: var(--ly); transform: translate(-50%, -50%);
   font: 600 var(--lab, 16px) / 1 "Alegreya Sans", sans-serif; letter-spacing: 0; white-space: nowrap;
-  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: .18em;
 }
-.kite:hover .lab, .kite:focus-visible .lab { text-decoration-color: currentColor; }
+/* 12/3 (Ush): no underline on the kites; the word goes bold (700, the ExtraBold cut, preloaded) on hover and focus.
+   The label is centred on its point, so it grows evenly both ways. Keyboard focus also thickens the kite's outline (below). */
+.kite:hover .lab, .kite:focus-visible .lab { font-weight: 700; }
 .kite:focus { outline: none; }
 .kite:focus-visible { outline: 2.4px solid var(--ink); outline-offset: 4px; }
 
@@ -173,7 +174,7 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .kite:focus-visible { outline: none; }
 .kite:focus-visible .ol { stroke-width: 4.5px; }
 @media (forced-colors: active) { .kite:focus-visible { outline: 2px solid CanvasText; } }
-.bio a, .kite .lab { transition: text-decoration-thickness .12s ease, text-decoration-color .12s ease; }
+.bio a { transition: text-decoration-thickness .12s ease, text-decoration-color .12s ease; }
 ::selection { background: var(--marigold); color: var(--ink); }
 /* r8: on first load the five kites rise into place, left to right */
 @media (prefers-reduced-motion: no-preference) {
