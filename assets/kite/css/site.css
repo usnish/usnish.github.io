@@ -28,7 +28,7 @@ svg, svg text { font-size-adjust: none; }
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--wall); overflow-x: clip; }   /* 12/3: clip, not hidden, so nothing below can lose sticky positioning */
+html, body { margin: 0; background: var(--wall); overflow-x: hidden; overflow-x: clip; }   /* 12/3: clip keeps sticky positioning below; hidden is the fallback for browsers without clip */
 body { color: var(--ink); font-family: var(--sans); font-weight: 400; font-kerning: normal; -webkit-font-smoothing: antialiased; }
 
 .stage { position: relative; overflow: hidden; }

@@ -1,6 +1,6 @@
 /* usnish.xyz projects and 404, round 7: windows in the party wall, and an empty stretch of it. Loaded after shell.css. */
-html:has(> body.wl) { overflow-x: clip; }
-body.wl { display: flex; flex-direction: column; min-height: 100vh; overflow-x: clip; color: var(--wl-ink); font-family: var(--wl-sans); -webkit-font-smoothing: antialiased; }
+html:has(> body.wl) { overflow-x: hidden; overflow-x: clip; }
+body.wl { display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; overflow-x: clip; color: var(--wl-ink); font-family: var(--wl-sans); -webkit-font-smoothing: antialiased; }
 .wl-main { box-sizing: border-box; position: relative; flex: 1 0 auto; width: 100%; max-width: 1180px; margin: 0 auto; padding: 30px 16px 40px; font: 400 19px/1.55 var(--wl-sans); }
 .wl-main a { color: var(--wl-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; border-radius: 2px; }
 .wl-main a:hover { text-decoration-thickness: 2.5px; }
