@@ -21,6 +21,10 @@ svg, svg text { font-size-adjust: none; }
   --wl-tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .28 0 0 0 .75 -.275'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --wl-sans: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
   --wl-head: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+  --wl-shadow-ink: #74617d;   /* 12/3: the one shadow ink */
+  --wl-link-line: rgba(37, 43, 76, .45);   /* 45% ink: the resting prose-link underline */
+  --wl-opening: #3f3b5c;   /* window glass and door openings */
+  --wl-rust: #9c4419;   /* accent figures as text on the cream paper */
 }
 
 /* the wall: tooth multiplied over limewash strokes over the lit tone ("html body" outranks the chart pages' own body rule) */
@@ -87,16 +91,16 @@ html body {
 .skip:focus { left: 12px; }
 
 /* flat cast shadows inside the inline drawings: one plum ink, multiplied, at the home's sun angle */
-.wl-board-art .sh, .win-art .sh, .lost-wall .sh, .lost-plate .sh, .hn-plate .sh { fill: #74617d; stroke: none; opacity: .5; mix-blend-mode: multiply; }
+.wl-board-art .sh, .win-art .sh, .lost-wall .sh, .lost-plate .sh, .hn-plate .sh { fill: var(--wl-shadow-ink); stroke: none; opacity: .5; mix-blend-mode: multiply; }
 
 /* r8 polish: prose links on the chart pages were told from the navy text by colour alone (1.6:1); underline them.
    Scoped to plain links inside running text, so buttons, chart controls and the header are untouched. */
 /* type audit 8: one prose-link style site-wide: ink, a 45% ink underline, full ink on hover; blue is left to the data */
-main :is(p, cite, li, figcaption, small, td, blockquote) > a:not([class]) { color: inherit; font-weight: inherit; text-decoration: underline 1.5px rgba(37, 43, 76, .45); text-underline-offset: .2em; }
+main :is(p, cite, li, figcaption, small, td, blockquote) > a:not([class]) { color: inherit; font-weight: inherit; text-decoration: underline 1.5px var(--wl-link-line); text-underline-offset: .2em; }
 main :is(p, cite, li, figcaption, small, td, blockquote) > a:not([class]):hover { color: inherit; text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 /* r8 polish: two accent figures fell below 4.5:1 on the cream paper; darker for text only (the chart marks keep their colour) */
-html body .pc.price .v { color: #9c4419; }
-html body .stat .v.e { color: #9c4419; }
+html body .pc.price .v { color: var(--wl-rust); }
+html body .stat .v.e { color: var(--wl-rust); }
 
 /* r8 (second review): a real type scale on the chart pages, title 38 / section 23 / text 15 */
 html body main header h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.015em; word-spacing: normal; margin: 0 0 14px; text-wrap: balance; }
@@ -105,7 +109,9 @@ html body main header .byline { font-size: 14px; margin: 8px 0 18px; letter-spac
 /* r8: hover states ease instead of jumping (colour and thickness only, so they stay on under reduced motion) */
 .wl-nav a, .wl-main a, .wl-board .wl-en, main :is(p, cite, li, figcaption, small, td, blockquote) > a:not([class]) { transition: text-decoration-thickness .12s ease, text-underline-offset .12s ease; }
 .wl-nav a:hover { text-underline-offset: 5px; }
-::selection { background: #e4af60; color: #252b4c; }
+/* 12/3: a press shows: the nav word and its line sit 1px down while held */
+.wl-nav a:active { translate: 0 1px; }
+::selection { background: var(--wl-k-code); color: var(--wl-ink); }
 /* r8: on a phone the paper keeps one ink line instead of the double frame, and the width goes to the charts */
 @media (max-width: 640px) { html body main { outline: 0; box-shadow: 0 0 0 1.4px var(--ink); margin-left: 10px; margin-right: 10px; } }
 

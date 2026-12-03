@@ -21,16 +21,19 @@ svg, svg text { font-size-adjust: none; }
   --board: #2e3561;
   --board-letter: #f3e5c9;
   --sky: #8fbad8;
+  --shadow-ink: #74617d;   /* 12/3: the one shadow ink, as a token */
+  --marigold: #e4af60;
+  --sans: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--wall); }
-body { color: var(--ink); font-family: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif; font-weight: 400; font-kerning: normal; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+html, body { margin: 0; background: var(--wall); overflow-x: hidden; overflow-x: clip; }   /* 12/3: clip keeps sticky positioning below; hidden is the fallback for browsers without clip */
+body { color: var(--ink); font-family: var(--sans); font-weight: 400; font-kerning: normal; -webkit-font-smoothing: antialiased; }
 
 .stage { position: relative; overflow: hidden; }
 .scene svg { position: absolute; display: block; }
-.sh { fill: #74617d; opacity: .5; mix-blend-mode: multiply; }
+.sh { fill: var(--shadow-ink); opacity: .5; mix-blend-mode: multiply; }
 svg [fill]:not([fill="none"]), .sh { stroke: none; }
 
 /* the tooth: one 256px noise tile, multiplied faintly over everything */
@@ -76,6 +79,7 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .name-wrap:not(.shut):hover .tip,
 .name-wrap:not(.shut) .name:focus-visible + .tip,
 .name-wrap.open .tip { display: block; opacity: 1; visibility: visible; transform: translate(0, 0); transition: opacity .16s var(--ease), transform .16s var(--ease), visibility 0s; }
+.name-wrap:not(.shut) .name:focus-visible + .tip { transition: none; }   /* 12/3: keyboard focus shows the tag at once; only hover fades */
 
 /* ---------- the bio, painted ground: the lit wall ---------- */
 .bio { position: absolute; z-index: 3; margin: 0; line-height: 1.55; text-wrap: pretty; }
@@ -101,9 +105,10 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .kite .lab {
   position: absolute; left: var(--lx); top: var(--ly); transform: translate(-50%, -50%);
   font: 600 var(--lab, 16px) / 1 "Alegreya Sans", sans-serif; letter-spacing: 0; white-space: nowrap;
-  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: .18em;
 }
-.kite:hover .lab, .kite:focus-visible .lab { text-decoration-color: currentColor; }
+/* 12/3 (Ush): no underline on the kites; the word goes bold (700, the ExtraBold cut, preloaded) on hover and focus.
+   The label is centred on its point, so it grows evenly both ways. Keyboard focus also thickens the kite's outline (below). */
+.kite:hover .lab, .kite:focus-visible .lab { font-weight: 700; }
 .kite:focus { outline: none; }
 .kite:focus-visible { outline: 2.4px solid var(--ink); outline-offset: 4px; }
 
@@ -169,8 +174,8 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .kite:focus-visible { outline: none; }
 .kite:focus-visible .ol { stroke-width: 4.5px; }
 @media (forced-colors: active) { .kite:focus-visible { outline: 2px solid CanvasText; } }
-.bio a, .kite .lab { transition: text-decoration-thickness .12s ease, text-decoration-color .12s ease; }
-::selection { background: #e4af60; color: #252b4c; }
+.bio a { transition: text-decoration-thickness .12s ease, text-decoration-color .12s ease; }
+::selection { background: var(--marigold); color: var(--ink); }
 /* r8: on first load the five kites rise into place, left to right */
 @media (prefers-reduced-motion: no-preference) {
   .kite { animation: rise .7s var(--ease) backwards, drift 9s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms), calc(var(--i) * -1.9s); }
