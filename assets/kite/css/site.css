@@ -137,12 +137,36 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
   .kite {
     left: calc(50cqw + (var(--x) - var(--c)) * var(--s)); top: calc(100cqh - (900 - var(--y)) * var(--s));
     width: calc(166 * var(--k) * var(--s)); height: calc(188 * var(--k) * var(--s));
-    transform: translate(var(--mx, 0px), var(--my, 0px)) rotate(calc(var(--t) + var(--lean, 0deg))); --lab: max(16px, calc(20 * var(--s)));   /* r8: one label size; --lean set by wind.js */
+    transform: translate(var(--mx, 0px), var(--my, 0px)) rotate(calc(var(--t) + var(--lean, 0deg))); --lab: max(calc(20 * var(--s)), min(16px, calc(28.8 * var(--s))));   /* r8: one label size; --lean set by wind.js; 12/7: below ~815 wide the label shrinks with the kite, so it stays inside the outline */
   }
   .kite .art { transform: scaleX(var(--q)); }
 }
 @media (min-width: 960px) { .stage { --z: .88; --c: 768; } }
 @media (min-width: 1180px) { .stage { --z: .8; --c: 800; } }
+/* 12/7 Ush ("narrow viewport has links too far from top"): in a window taller than 5:4 the kites fly higher, on longer
+   strings, so they keep their place beside and under the bio instead of sinking to the roofs; --kup is the window's height
+   beyond the scene's own (0 for any window up to 5:4, so desktops are unchanged). Only with script: wind.js draws the
+   longer strings, and the scene's still strings (.kstr), drawn to the kites' low places, give way to it. */
+@media (min-width: 760px) and (scripting: enabled) {
+  .stage { --kup: max(0px, 100cqh - max(600px, 62.5vw + var(--lift), 80vw)); }
+  .kite { top: calc(100cqh - (900 - var(--y)) * var(--s) - var(--kup)); }
+}
+@media (min-width: 760px) and (max-aspect-ratio: 1249/1000) and (scripting: enabled) {
+  .kstr { visibility: hidden; }
+  /* the kites keep at least the size they have 1024 wide, so the labels fit and the targets stay big; --nx/--ny (scene
+     units) nudge a lifted kite so its string or a neighbour's clears what the long strings now pass */
+  .kite { width: calc(166 * var(--k) * max(var(--s), .62px)); height: calc(188 * var(--k) * max(var(--s), .62px)); --lab: 16px;
+    left: calc(50cqw + (var(--x) + var(--nx, 0) - var(--c)) * var(--s)); top: calc(100cqh - (900 - var(--y) - var(--ny, 0)) * var(--s) - var(--kup)); }
+  /* lifted kites, re-spaced for their long strings (papers and code both tie to the bamboo pole; wind.js): papers a little
+     right and up, code right, so each string clears the other kite; projects a touch left, its string well inside the
+     tall house's roof corner; photos left and linkedin right and lower, so the photos string clears linkedin through the whole sway (by href:
+     wind.js rewrites the style attribute) */
+  .kite[href="/projects/"] { --nx: -30; }
+  .kite[href*="scholar.google"] { --nx: 40; --ny: -30; }
+  .kite[href*="github.com"] { --nx: 22; }
+  .kite[href*="instagram.com"] { --nx: -24; }
+  .kite[href*="linkedin.com"] { --nx: 44; --ny: 20; }
+}
 
 /* ---------- phone: the wall above, its jutting edge, then the sky and our parapet ---------- */
 @media (max-width: 759px) {

@@ -28,6 +28,7 @@
   // the pointer as an obstacle: (x, y) follows the target through a critically damped spring; k is its strength
   var ptr = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, k: 0, tk: 0, still: 0, sp: 0, gust: 0 };
   var board = stage.querySelector('.board'), kites = [].slice.call(stage.querySelectorAll('.kite'));
+  var KSTR = stage.querySelector('.kstr'), KUP = 0;   // 12/7: how far the kites fly above their scene places in a tall window (site.css --kup)
   var DATA = null; try { DATA = JSON.parse(document.getElementById('sky-data').textContent); } catch (e) { DATA = null; }
   var INK = '#252b4c';
   function cssNum(el, v) { return parseFloat(el.style.getPropertyValue(v)) || 0; }
@@ -85,6 +86,9 @@
       c = parseFloat(getComputedStyle(stage).getPropertyValue('--c')) || 720;
       box = { x0: Math.max(0, PX(784)), x1: W, y0: Math.max(0, PY(-2200)), y1: PY(500) };
     }
+    KUP = 0; if (!phone && KD.length) { var top0 = parseFloat(getComputedStyle(KD[0].el).top); if (isFinite(top0)) KUP = Math.max(0, PY(KD[0].d[1]) - top0); if (KUP < 0.5) KUP = 0; }
+    KD.forEach(function (q) { q.at = null; if (KUP) { var cs = getComputedStyle(q.el), l = parseFloat(cs.left), tp = parseFloat(cs.top); if (isFinite(l) && isFinite(tp)) q.at = [l, tp]; } q.h = q.el.offsetHeight || 0; });
+    standDown();
     var want = phone ? 40 : Math.round(Math.min(150, Math.max(70, (box.x1 - box.x0) * (box.y1 - box.y0) / 3400)));
     while (parts.length < want) parts.push(spawn(true));
     parts.length = want;
@@ -190,7 +194,7 @@
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function sc() { return phone ? 'p' : 'd'; }
   // each kite's bridle in stage px: the kite element's left/top is its bridle, by construction (see site.css)
-  function bridle(q) { var v = phone ? q.p : q.d; return [PX(v[0]), PY(v[1]), v[2]]; }
+  function bridle(q) { var v = phone ? q.p : q.d; return q.at ? [q.at[0], q.at[1], v[2]] : [PX(v[0]), PY(v[1]), v[2]]; }   // 12/7: lifted, where the CSS put it
   // the rise on load (a CSS animation): how far below and how faded each kite still is, so its string follows
   function riseOf(q) {
     if (t > 2.5 || !q.el.getAnimations) return [0, 1];
@@ -213,7 +217,7 @@
       var mx = hx * u * q.damp, my = hy * u * q.damp;
       // a gust: the kite climbs, swinging round its tie on a taut string (at most ~24 scene units), and leans back
       if (ties) {
-        var T = ties[i], tx = PX(T[0]), ty = PY(T[1]), vx0 = b[0] - tx, vy0 = b[1] - ty, Ls = Math.sqrt(vx0 * vx0 + vy0 * vy0) || 1;
+        var T = tieOf(ties, i), tx = PX(T[0]), ty = PY(T[1]), vx0 = b[0] - tx, vy0 = b[1] - ty, Ls = Math.sqrt(vx0 * vx0 + vy0 * vy0) || 1;
         var da = -clamp(G1 * 0.05, -0.012, 0.05) * (vx0 >= 0 ? 1 : -1); da = clamp(da, -24 * u / Ls, 24 * u / Ls) * (0.4 + 0.6 * q.damp);
         mx += vx0 * Math.cos(da) - vy0 * Math.sin(da) - vx0; my += vx0 * Math.sin(da) + vy0 * Math.cos(da) - vy0;
       }
@@ -227,8 +231,51 @@
       st.setProperty('--tf', tf.toFixed(1) + 'deg'); st.setProperty('--tk', tk.toFixed(1) + 'deg');
       if (ties) {   // the string, from the moving bridle to its tie: slack in a lull, near straight in a gust
         var r = riseOf(q), x0 = b[0] + mx, y0 = b[1] + my + r[0], sg = T[2] * u * clamp(1.5 - 0.65 * q.G, 0.45, 1.25);
-        lines.push([x0, y0, (x0 + tx) / 2 + sg * 0.35 + noise(t * 0.4, i, 11) * 2 * u, (y0 + ty) / 2 + sg, tx, ty, r[1]]);
+        if (KUP) { var C = bowed(x0, y0, tx, ty, clamp(1.5 - 0.65 * q.G, 0.45, 1.25), i); lines.push([x0, y0, C[0] + noise(t * 0.4, i, 11) * 2 * u, C[1], tx, ty, r[1]]); }
+        else lines.push([x0, y0, (x0 + tx) / 2 + sg * 0.35 + noise(t * 0.4, i, 11) * 2 * u, (y0 + ty) / 2 + sg, tx, ty, r[1]]);
       }
+    }
+  }
+  // 12/7: in a tall window the link kites fly where far kites were drawn; those far kites (kite and thread) stand down
+  var FK = [].slice.call(stage.querySelectorAll('.scene-d [data-fk]')).map(function (g) { var v = g.getAttribute('data-fk').split(' ').map(Number); return { g: g, x: v[0], y: v[1], z: v[2] }; });
+  function crowded(xs, ys, z) {
+    if (!KUP) return false;
+    var cx = PX(xs), cy = PY(ys);
+    var rr = (z * 2.2 + 6) * s + 22, ties = DATA ? DATA.d.ties : null;
+    for (var i = 0; i < KD.length; i++) {
+      var b = bridle(KD[i]), h = KD[i].h || 188 * b[2] * s, dx = cx - b[0], dy = cy - (b[1] + 0.08 * h), r = 0.6 * h + (z * 2.2 + 14) * s + 12;
+      if (dx * dx + dy * dy < r * r) return true;
+      if (ties) {   // and clear of its string, by the kite's own size and some sway
+        var T = tieOf(ties, i), tx = PX(T[0]), ty = PY(T[1]), C = bowed(b[0], b[1], tx, ty, 0.85, i);
+        for (var k = 0; k <= 24; k++) { var u = k / 24, w = 1 - u, px = w * w * b[0] + 2 * w * u * C[0] + u * u * tx, py = w * w * b[1] + 2 * w * u * C[1] + u * u * ty; if ((px - cx) * (px - cx) + (py - cy) * (py - cy) < rr * rr) return true; }
+      }
+    }
+    return false;
+  }
+  var FL = [].slice.call(stage.querySelectorAll('.scene-d [data-fl]')).map(function (g) { var v = g.getAttribute('data-fl').split(' ').map(Number), pts = []; for (var i = 0; i + 1 < v.length; i += 2) pts.push([v[i], v[i + 1]]); return { g: g, pts: pts }; });
+  function standDown() {
+    FK.forEach(function (f) { var his = KUP && KID && f.x === KID.kite[0] && f.y === KID.kite[1]; f.g.style.visibility = his || crowded(f.x, f.y, f.z) ? 'hidden' : ''; });
+    FL.forEach(function (f) { f.g.style.visibility = f.pts.some(function (p) { return crowded(p[0], p[1], 4); }) ? 'hidden' : ''; });   // a still flock on a string
+  }
+  // 12/7: the tie for kite i. Lifted, the long strings come down almost plumb, and the spool and the brick sit right under
+  // the seated reader and the boy on the roofs behind: so code shares papers' bamboo pole (pole and spool would cross, a kite
+  // fight), and photos goes to the boy's raised hand (his own small kite stands down)
+  var KID = DATA && DATA.d && DATA.d.kid;
+  function tieOf(ties, i) { return KUP && i === 2 && ties.length > 2 ? ties[1] : KUP && i === 3 && KID ? [KID.hand[0], KID.hand[1], 30] : ties[i]; }
+  // 12/7: the control point of a long string (lifted kites): it bows below its chord (downwind), about 1.5% of its length at
+  // rest; some bow less where a neighbour is close (BOWK)
+  var BOWK = [0, 0.3, 1, 0.5, 0.4];   // projects, papers (close by code's corner), code, photos (beside linkedin), linkedin
+  function bowed(x0, y0, tx, ty, k, i) {
+    k *= BOWK[i] == null ? 1 : BOWK[i];
+    var dx = x0 - tx, dy = y0 - ty, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L;
+    if (ny < 0) { nx = -nx; ny = -ny; }
+    var b = 2 * 0.018 * L * k; return [(x0 + tx) / 2 + nx * b, (y0 + ty) / 2 + ny * b];
+  }
+  function restStrings() {   // reduced motion in a tall window: the strings at rest, from the lifted kites to their ties
+    var ties = DATA ? DATA[sc()].ties : null; lines.length = 0; if (!ties) return;
+    for (var i = 0; i < KD.length; i++) {
+      var b = bridle(KD[i]), T = tieOf(ties, i), tx = PX(T[0]), ty = PY(T[1]), C = bowed(b[0], b[1], tx, ty, 0.85, i);
+      lines.push([b[0], b[1], C[0], C[1], tx, ty, 1]);
     }
   }
   function drawStrings() {
@@ -244,7 +291,7 @@
     for (var j = 0; j < F.length; j++) {
       var f = F[j], q = FS[j] || (FS[j] = { ph: j * 2.1, tp: j * 1.3, G: 1 });
       var x = f[0], y = f[1], z = f[2], ci = f[3], T = f[5], cx = PX(x), cy = PY(y);
-      if (cy < -40 || cy > H + 40) continue;
+      if (cy < -40 || cy > H + 40 || crowded(x, y, z) || (KUP && KID && x === KID.kite[0] && y === KID.kite[1])) continue;
       q.G = lerp(q.G, gustAt(cx), 1 - Math.exp(-dt * 1.2)); var G1 = q.G - 1;
       q.ph += dt * 2 * Math.PI / (4.2 + (j % 3) * 0.9) * (0.8 + 0.35 * q.G); q.tp += dt * 2 * Math.PI * (1.4 + 1.2 * q.G);
       var dx = 3.6 * Math.sin(q.ph) + 3 * noise(t * 0.3, j * 2.7, 9), dy = 2 * Math.sin(2 * q.ph + 0.4) + 2 * noise(t * 0.3, j * 2.7 + 20, 9) - clamp(G1, -0.2, 0.8) * 6;
@@ -272,7 +319,7 @@
   var WALL_X = 681;   // the party wall's sunlit edge above its slab, in scene x; birds are hidden left of it
   var flocks = [], nextFlock = 0.5;
   function zones() {   // each kite as a circle in stage px, padded
-    return KD.map(function (q) { var b = bridle(q), h = 188 * b[2] * s; return [b[0] + q.mx, b[1] + 0.08 * h, 0.6 * h + 22]; });
+    return KD.map(function (q) { var b = bridle(q), h = q.at && q.h ? q.h : 188 * b[2] * s; return [b[0] + q.mx, b[1] + 0.08 * h, 0.6 * h + 22]; });
   }
   function laneClear(x0, y0, half, Z) {
     for (var x = x0; x < W + 60; x += 18) {
@@ -286,6 +333,7 @@
   function spawnFlock(mid) {
     var Z = zones(), x0 = mid ? PX(WALL_X) + (W - PX(WALL_X)) * (0.25 + Math.random() * 0.3) : PX(WALL_X) - 90 * s, n = 3 + Math.floor(Math.random() * 4);
     var half = 24 * s, ys = [], top = 30, bot = Math.min(H - 40, PY(450));
+    if (KUP) { var kt = Math.min.apply(null, KD.map(function (q) { return bridle(q)[1] - 0.45 * (q.h || 0); })); bot = Math.min(bot, kt - 40); if (bot - top < 2 * half) return false; }   // 12/7: lifted, the strings fill the sky below the kites; flocks keep above them
     for (var k = 0; k < 30; k++) { var y = lerp(top, bot, Math.random()); if (laneClear(mid ? x0 - 60 * s : PX(WALL_X), y + (mid ? 0 : -(PX(WALL_X) - x0) * 0.07), half, Z)) ys.push(y); }
     if (!ys.length) return false;
     var y0 = ys[Math.floor(Math.random() * ys.length)], birds = [];
@@ -346,7 +394,7 @@
     if (on && seen && !still.matches) raf = requestAnimationFrame(frame);
   }
   function go() { if (!raf && on && seen && !still.matches) { liveOn(true); last = 0; raf = requestAnimationFrame(frame); } }
-  function calm() { liveOn(false); measure(); for (var i = 0; i < 260; i++) step(1 / 30); draw(); }   // reduced motion: one settled, still frame
+  function calm() { liveOn(false); measure(); for (var i = 0; i < 260; i++) step(1 / 30); draw(); if (!phone && KSTR && getComputedStyle(KSTR).visibility === 'hidden') { restStrings(); drawStrings(); } }   // reduced motion: one settled, still frame
 
   // ---- the pointer: mouse hovers bend the wind; a tap sends one gust round the spot ----
   function at(e) { var r = stage.getBoundingClientRect(); ptr.tx = e.clientX - r.left; ptr.ty = e.clientY - r.top; }
