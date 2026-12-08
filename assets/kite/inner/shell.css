@@ -37,10 +37,14 @@ html body {
 /* ---------- header: the coping against the sky, the board and the nav on the wall below it ---------- */
 .wl-hd {
   position: relative; color: var(--wl-ink); font-family: var(--wl-sans);
-  background: var(--wl-tooth) 0 0 / 256px 150px repeat-x, url("/assets/kite/header.svg") 50% 0 / 1440px 150px no-repeat;
-  background-blend-mode: multiply, normal;
+  background: url("/assets/kite/header.svg") 50% 0 / 1440px 150px no-repeat;
+  --u: 1px; --x0: calc(50% - 720px); --th: 150px;   /* 12/7: one header unit, where unit 0 sits, and the strip's height */
 }
-.wl-hd-in { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 116px 16px 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 44px; }
+/* 12/7: the tooth over the strip is its own layer now, multiplied over the sky, the coping and the live kites alike
+   (it was a background layer, under anything drawn on top). It is an element after .wl-sky and before .wl-hd-in, so the
+   board and nav stay above it; neither gets a z-index, so the board's multiplied shadow still blends with the wall. */
+.wl-tooth { position: absolute; left: 0; right: 0; top: 0; height: var(--th); background: var(--wl-tooth) 0 0 / 256px var(--th) repeat-x; mix-blend-mode: multiply; pointer-events: none; }
+.wl-hd-in { position: relative;  box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 116px 16px 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 44px; }
 .wl-board { position: relative; display: block; flex: none; width: calc(var(--ww, 216) * 1px); height: calc(var(--wh, 62) * 1px); color: var(--wl-letter); text-decoration: none; border-radius: 2px; }
 .wl-board-art { position: absolute; left: -2px; top: -2px; width: calc((var(--ww, 216) + 10) * 1px); height: calc((var(--wh, 62) + 10) * 1px); overflow: visible; }
 .wl-en, .wl-bn { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; color: var(--wl-letter); }
@@ -69,13 +73,13 @@ html body {
 
 /* wider than the drawing: let the strip grow with the window, and the board ride down with the coping */
 @media (min-width: 1441px) {
-  .wl-hd { background-size: 256px calc(100vw * 150 / 1440), 100vw auto; }
+  .wl-hd { background-size: 100vw auto; --u: calc(100vw / 1440); --x0: calc(50% - 50vw); --th: calc(100vw * 150 / 1440); }
   .wl-hd-in { padding-top: calc(100vw * 116 / 1440); }
 }
 
 /* phone: a slice of the same strip, both kites in it; board, then the five words on one row */
 @media (max-width: 640px) {
-  .wl-hd { background-size: 256px 72px, 691px 72px; background-position: 0 0, -130px 0; }
+  .wl-hd { background-size: 691px 72px; background-position: -130px 0; --u: calc(691px / 1440); --x0: -130px; --th: 72px; }
   .wl-hd-in { padding: 62px 12px 4px; gap: 6px 0; display: block; }
   .wl-board { width: calc(var(--ww, 216) * .898px); height: calc(var(--wh, 62) * .898px); margin-left: 4px; }
   .wl-board-art { width: calc((var(--ww, 216) + 10) * .898px); height: calc((var(--wh, 62) + 10) * .898px); left: -1.8px; top: -1.8px; }
@@ -117,3 +121,48 @@ html body main header .byline { font-size: 14px; margin: 8px 0 18px; letter-spac
 
 /* 12/2 ALIGN: the nav words share the painted English name's baseline (re-measure if paint.py changes the inner lettering) */
 @media (min-width: 641px) { .wl-nav { position: relative; top: -6px; } }
+
+/* ---------- 12/7: the strip's sky, live: parts of hd-sky.svg (draw.js headerAll), boxes from inner.js. Each <i> turns
+   about its top-left corner, set on its pivot (a kite's: where its string goes over the coping; its body's: the bridle).
+   Transform and opacity only, so no paint; hd.js pauses it off screen. No JS or reduced motion: the painted rest pose. */
+.wl-sky { position: absolute; left: 0; right: 0; top: 0; height: calc(85.5 * var(--u)); overflow: hidden; pointer-events: none; }
+.wl-sky i { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.wl-sky i[style] { left: calc(var(--l) * var(--u)); top: calc(var(--t) * var(--u)); }
+.wl-sky > i[style] { left: calc(var(--x0) + var(--l) * var(--u)); }
+.wl-sky .p { width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: url("/assets/kite/hd-sky.svg") calc(var(--px) * var(--u) * -1) calc(var(--py) * var(--u) * -1) / calc(640 * var(--u)) calc(74 * var(--u)) no-repeat; }
+.wl-sky .bi > .p + .p { opacity: 0; }   /* each bird's other wing pose */
+.wl-sky:not(.live) i { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: no-preference) {
+  /* gusts: a fast climb, a slow fall, crossing left to right (--gd), over an 8.3 s loop of puffs. The two gusts run on
+     loops of 23 s and 37 s (rotate and transform add on one layer), so their pattern repeats only every 14 min */
+  .hk { animation: hG 23s var(--gd) ease-in-out infinite, hG2 37s var(--gd) ease-in-out infinite; }
+  .hf { animation-name: hGf, hGf2; }
+  .hm { animation: hM 8.3s var(--gd) ease-in-out infinite, hH var(--hp) calc(var(--hd) + var(--hp) * .06) ease-in-out infinite; }   /* 12/8 polish: the dip trails the bank by 6% of the hunt (the nose leads); a later start, so the paused no-JS pose is unchanged */
+  .hf .hm { animation: hMf 8.3s var(--gd) ease-in-out infinite, hHf 3.1s ease-in-out infinite; }
+  .bd { animation: hB var(--hp) var(--hd) ease-in-out infinite, hL 23s var(--gd) ease-in-out infinite; }
+  .bd > .p { animation: hL2 37s var(--gd) ease-in-out infinite; transform-origin: calc(var(--l) * var(--u) * -1) calc(var(--t) * var(--u) * -1); }   /* about the bridle */
+  .bi > .p { animation: fA var(--fp) var(--fd) step-end infinite; }
+  .bi > .p + .p { animation-name: fB; }
+  .fl1 { animation: fly1 8s .4s cubic-bezier(.4, 0, .8, .7) forwards; }
+  .fl2 { animation: fly2 47s 16s linear infinite; }   /* it waits below the strip's edge, behind the coping */
+}
+/* 12/8 polish: the two gusts near one size (-1.7 and -1.5 deg; were -2.4 and -1.2), so neither loop reads as the metronome;
+   at their double peak (with a puff) the left kite's spine tip now stays inside the 41 px strip at 390 (it touched the top). Kites climb (negative) in a gust; a tied-off fighter hunts, dipping and banking into each swing (hH, hB); its nose
+   leans back in a gust (hL). The far kite: a shorter thread, bigger angles. */
+@keyframes hG { 0%, 15% { rotate: 0deg } 16.5% { rotate: -1.05deg } 19% { rotate: -1.55deg } 22% { rotate: -1.3deg } 25% { rotate: -1.7deg } 29% { rotate: -1deg } 34% { rotate: -.3deg } 40%, 100% { rotate: 0deg } }
+@keyframes hG2 { 0%, 36.05% { transform: rotate(0deg) } 37.3% { transform: rotate(-1.15deg) } 39.16% { transform: rotate(-1.5deg) } 42.27% { transform: rotate(-.4deg) } 45.38%, 100% { transform: rotate(0deg) } }
+@keyframes hGf { 0%, 14% { rotate: 0deg } 15.5% { rotate: -4deg } 19% { rotate: -5.5deg } 25% { rotate: -6deg } 30% { rotate: -3deg } 38%, 100% { rotate: 0deg } }
+@keyframes hGf2 { 0%, 35.43% { transform: rotate(0deg) } 36.99% { transform: rotate(-2.5deg) } 39.16% { transform: rotate(-3deg) } 44.14%, 100% { transform: rotate(0deg) } }
+@keyframes hM { 0%, 31% { rotate: 0deg } 34% { rotate: -.6deg } 37% { rotate: -.25deg } 40% { rotate: -.7deg } 47%, 77% { rotate: 0deg } 80% { rotate: -.4deg } 86%, 100% { rotate: 0deg } }
+@keyframes hMf { 0%, 31% { rotate: 0deg } 34% { rotate: -1.5deg } 37% { rotate: -.6deg } 40% { rotate: -1.7deg } 47%, 77% { rotate: 0deg } 80% { rotate: -1deg } 86%, 100% { rotate: 0deg } }
+@keyframes hH { 0%, 100% { transform: rotate(0deg) } 22% { transform: rotate(.9deg) } 46% { transform: rotate(.1deg) } 71% { transform: rotate(.7deg) } }
+@keyframes hHf { 0%, 100% { transform: rotate(0deg) } 30% { transform: rotate(2deg) } 55% { transform: rotate(.3deg) } 80% { transform: rotate(1.6deg) } }
+@keyframes hB { 0%, 46%, 100% { rotate: 0deg } 22% { rotate: 3deg } 71% { rotate: -2.5deg } }
+@keyframes hL { 0%, 15% { transform: rotate(0deg) } 16.5% { transform: rotate(1.05deg) } 19% { transform: rotate(1.4deg) } 25% { transform: rotate(1.55deg) } 34% { transform: rotate(.4deg) } 40%, 100% { transform: rotate(0deg) } }
+@keyframes hL2 { 0%, 36.05% { transform: rotate(0deg) } 37.3% { transform: rotate(1.25deg) } 39.16% { transform: rotate(1.5deg) } 45.38%, 100% { transform: rotate(0deg) } }
+/* birds: three wingbeats near 4 a second, then a glide. The painted flock flies on with the wind and leaves over the
+   top before the far kite; every 47 s a flock rises from behind the coping between the kites and climbs out the same way */
+@keyframes fA { 0%, 12%, 24%, 36% { opacity: 1 } 6%, 18%, 30% { opacity: 0 } }
+@keyframes fB { 0%, 12%, 24%, 36% { opacity: 0 } 6%, 18%, 30% { opacity: 1 } }
+@keyframes fly1 { to { transform: translate(calc(270 * var(--u)), calc(-66 * var(--u))) } }
+@keyframes fly2 { 0%, 78% { transform: none } 80% { transform: translate(calc(14 * var(--u)), calc(-30 * var(--u))) } 84% { transform: translate(calc(60 * var(--u)), calc(-62 * var(--u))) } 90% { transform: translate(calc(160 * var(--u)), calc(-96 * var(--u))) } 97%, 100% { transform: translate(calc(330 * var(--u)), calc(-142 * var(--u))) } }

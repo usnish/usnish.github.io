@@ -53,7 +53,8 @@ body.wl { display: flex; flex-direction: column; min-height: 100vh; overflow-x: 
   .floor-text { padding-top: 8px; }
   .project-title { font-size: 20px; }
   .wl-foot { height: 110px; background-size: 256px 256px, 1250px 115px; background-position: 0 0, 0 0; }
-  .lost-wall { width: calc(100% + 32px); margin: 0 -16px; height: 170px; }
+  .lost-scene { margin: 0 -16px; }
+  .lost-wall { height: 170px; }
   .lost-row { flex-direction: column; align-items: flex-start; gap: 22px; margin-top: 0; padding: 0; }
   .lost-plate { width: 190px; margin-left: 0; }
   .lost-pipe { display: none; }
@@ -65,20 +66,59 @@ body.wl { display: flex; flex-direction: column; min-height: 100vh; overflow-x: 
 @media (max-width: 1100px) { .upper-wall { display: none; } }
 
 /* r8: a window opens a little wider when you reach for it (or its title), and the title's line thickens */
-.win-art .lf { transform-box: fill-box; transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
-.win-art .lf-l { transform-origin: 100% 50%; }
-.win-art .lf-r { transform-origin: 0 50%; }
-.floor:has(.win:hover, .win:focus-visible, .project-title a:hover) .lf { transform: scaleX(1.18); }
+.win-art .lf { transform-box: view-box; transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.win-art .lf-l { transform-origin: 60px 0; }   /* 12/7: the hinge lines (fx0, fx1 in windowArt), shared by each leaf and its cast shadow */
+.win-art .lf-r { transform-origin: 308px 0; }
+/* fix 12/7: the right leaf's cast shadow (.lfs) widens less than the leaf, as a leaf turned flatter to the wall throws a narrower gap */
+.win-art .lfs { --s: 1.09; }
+/* fix 12/7: a leaf's vertical ink (.lfv: stiles and far edge, at --o units from the hinge) slides where the 1.18 puts it,
+   unscaled, so its width holds (vector-effect cannot help: the brush outline is a fill, and it would change the phone's line widths) */
+.win-art .lfv { --s: 1; }
+.floor:has(.win:hover, .win:focus-visible, .project-title a:hover, .project-title a:focus-visible) .lf { transform: translateX(calc(var(--o, 0) * .18px)) scaleX(var(--s, 1.18)); }
 .floor:has(.win:hover, .win:focus-visible) .project-title a { text-decoration-thickness: 2.5px; }
 .win:focus-visible { outline: 2.4px solid var(--wl-ink); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .win-art .lf { transition: none; } }
+/* 12/7: a draught through the opened window. As the leaves swing, the gamchha's hem swings once downwind (4.1deg at 0.16 s)
+   and falls back once (0.65deg, 16%) before it rests (a damped sine on a 1.4 s clock, --gt). Leaving fades the swing out (--ga) before the clock
+   resets, so it never snaps.
+   No @property or sin(): the transform is invalid or zero, so nothing moves. */
+@property --gt { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ga { syntax: "<number>"; inherits: false; initial-value: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .win-art .gm { transition: --ga .5s ease-out, --gt 0s .5s; }
+  .win-art .gm { transform-box: view-box; transform: skewX(calc(8.7deg * sin(var(--gt) * 540deg) * exp(-5.5 * var(--gt)) * var(--ga))); }
+  .floor:has(.win:hover, .win:focus-visible, .project-title a:hover) .gm { --gt: 1; --ga: 1; transition: --gt 1.4s linear, --ga .15s; }
+}
 /* r8: the foot of the projects page hands you back */
 .proj-end { display: flex; justify-content: space-between; margin: 34px 0 0; font: 600 15px/1 var(--wl-sans); }
 .proj-end a { padding: 12px 0; }
-/* r8: the snagged kite on the 404 sways a little on its bridle */
-@media (prefers-reduced-motion: no-preference) { .lost-kite { animation: sway 5s ease-in-out infinite alternate; } }
-@keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+/* 12/7 (I1): the snagged kite, as layers over the wall (lostScene). It hangs from the cable by its bridle; the wind from
+   the left holds it a little right of plumb, and the strip's gust front (the same 23 s, 37 s and 8.3 s loops, arriving last,
+   low in the lee of the wall) swings it further right, never back past plumb. Its cut thread swings a beat behind it.
+   A hover or tap swings it away from the pointer (hd.js). Each layer turns about --ox --oy; .lk-s is its shadow. */
+.lost-scene { position: relative; container-type: inline-size; }
+.lk { position: absolute; left: calc(var(--x) / 1180 * 100%); top: calc(var(--y) / 250 * 100%); width: calc(var(--w) / 1180 * 100%); height: calc(var(--h) / 250 * 100%); left: calc(var(--x) / 1180 * 100cqw); top: calc(var(--y) / 1180 * 100cqw); width: calc(var(--w) / 1180 * 100cqw); height: calc(var(--h) / 1180 * 100cqw); pointer-events: none; }   /* the wall's scale: its width / 1180 */
+@media (max-width: 760px) { .lk { left: calc(100cqw - (1180 - var(--x)) * .68px); top: calc(var(--y) * .68px); width: calc(var(--w) * .68px); height: calc(var(--h) * .68px); } }   /* sliced at 170px tall, right-aligned: 0.68 a unit */
+.lk span, .lk svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.lk, .lk span { transform-origin: var(--ox) var(--oy); }
+.lk-s { mix-blend-mode: multiply; }
+.lk:not(.lk-s) > .lk-n > svg { pointer-events: visiblePainted; }
+.lost-scene:not(.live) .lk, .lost-scene:not(.live) .lk span { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .lk { animation: lkG 23s 2.2s ease-in-out infinite, lkG2 37s 2.2s ease-in-out infinite; }
+  .lk-n { animation: lkM 8.3s 2.2s ease-in-out infinite; }
+  .lk-t { animation: lkT 23s 2.2s linear infinite, lkT2 37s 2.2s linear infinite; }
+}
+@keyframes lkG { 0%, 15% { rotate: 0deg } 17% { rotate: -2.6deg } 19.5% { rotate: -3.6deg } 22% { rotate: -2.9deg } 24% { rotate: -3.4deg } 27% { rotate: -3deg } 31% { rotate: -1.2deg } 33.5% { rotate: .4deg } 36% { rotate: -.3deg } 38.5% { rotate: .15deg } 41%, 100% { rotate: 0deg } }
+@keyframes lkG2{0%{transform:rotate(0deg)}36.05%{transform:rotate(0deg)}37.92%{transform:rotate(-1.6deg)}39.47%{transform:rotate(-1deg)}41.03%{transform:rotate(-1.3deg)}43.51%{transform:rotate(0.3deg)}45.07%{transform:rotate(-0.1deg)}46.62%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+@keyframes lkM { 0%, 32% { transform: rotate(0deg) } 35% { transform: rotate(-.8deg) } 38% { transform: rotate(-.3deg) } 41% { transform: rotate(-.9deg) } 46% { transform: rotate(.2deg) } 49%, 78% { transform: rotate(0deg) } 81% { transform: rotate(-.5deg) } 86%, 100% { transform: rotate(0deg) } }
 
 /* 12/2 ALIGN: display type's ink, and the open left shutter, on the column's edge */
 .projects h1, .lost-text h1 { margin-left: -.075em; }
 .win { translate: -4% 0; }
+/* the thread: the kite's swing 0.35 s late, less the kite's own (printed by _build/lost-thread.js from lkG, lkG2) */
+@keyframes lkT{0%{rotate:0deg}15%{rotate:0deg}15.5%{rotate:0.34deg}16.5%{rotate:2.26deg}17%{rotate:2.29deg}17.5%{rotate:1.43deg}18%{rotate:0.7deg}18.5%{rotate:0.67deg}19%{rotate:0.84deg}19.5%{rotate:0.68deg}20.5%{rotate:-0.14deg}21%{rotate:-0.47deg}21.5%{rotate:-0.59deg}22%{rotate:-0.48deg}23%{rotate:0.19deg}23.5%{rotate:0.44deg}24%{rotate:0.44deg}25.5%{rotate:-0.2deg}26.5%{rotate:-0.29deg}27.5%{rotate:-0.15deg}28%{rotate:-0.26deg}29%{rotate:-0.85deg}29.5%{rotate:-1.05deg}30%{rotate:-1.06deg}30.5%{rotate:-0.86deg}31%{rotate:-0.54deg}31.5%{rotate:-0.37deg}32%{rotate:-0.59deg}32.5%{rotate:-1.07deg}33%{rotate:-1.35deg}33.5%{rotate:-1.09deg}34.5%{rotate:0.09deg}35%{rotate:0.47deg}35.5%{rotate:0.59deg}36%{rotate:0.48deg}37.5%{rotate:-0.3deg}38%{rotate:-0.38deg}39%{rotate:-0.14deg}40%{rotate:0.1deg}41.5%{rotate:0.05deg}100%{rotate:0deg}}
+@keyframes lkT2{0%{transform:rotate(0deg)}36.02%{transform:rotate(0deg)}36.34%{transform:rotate(0.07deg)}36.65%{transform:rotate(0.34deg)}37.27%{transform:rotate(1.13deg)}37.58%{transform:rotate(1.17deg)}37.89%{transform:rotate(0.86deg)}38.51%{transform:rotate(-0.06deg)}38.82%{transform:rotate(-0.38deg)}39.13%{transform:rotate(-0.51deg)}39.44%{transform:rotate(-0.43deg)}40.37%{transform:rotate(0.19deg)}40.99%{transform:rotate(0.21deg)}41.61%{transform:rotate(-0.15deg)}42.24%{transform:rotate(-0.73deg)}42.55%{transform:rotate(-0.92deg)}42.86%{transform:rotate(-0.95deg)}43.17%{transform:rotate(-0.79deg)}44.1%{transform:rotate(0.05deg)}44.41%{transform:rotate(0.25deg)}44.72%{transform:rotate(0.34deg)}45.34%{transform:rotate(0.15deg)}45.96%{transform:rotate(-0.06deg)}53.11%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+
+/* 12/7: Tab to a project title stirs the cloth too, as hover does (.win is tabindex -1, so .win:focus-visible never matches; the .lf rule lists it) */
+@media (prefers-reduced-motion: no-preference) { .floor:has(.project-title a:focus-visible) .gm { --gt: 1; --ga: 1; transition: --gt 1.4s linear, --ga .15s; } }
