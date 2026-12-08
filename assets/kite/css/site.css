@@ -115,11 +115,9 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 @media (prefers-reduced-motion: no-preference) {
   .kite { animation: drift 9s ease-in-out infinite; animation-delay: calc(var(--i) * -1.9s); }
   .kite .tail { animation: flutter 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * -.7s); }
-  .flap { animation: flap 7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
 }
 @keyframes drift { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.4deg; } }
 @keyframes flutter { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
-@keyframes flap { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(1.2deg); } }
 
 /* ---------- desktop: the wall on the left, the open sky on the right ---------- */
 @media (min-width: 760px) {
@@ -161,7 +159,7 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
      right and up, code right, so each string clears the other kite; projects a touch left, its string well inside the
      tall house's roof corner; photos left and linkedin right and lower, so the photos string clears linkedin through the whole sway (by href:
      wind.js rewrites the style attribute) */
-  .kite[href="/projects/"] { --nx: -30; }
+  .kite[href="/projects/"] { --nx: -48; }   /* 12/7 fix: -30 -> -52, so its string can belly (wind.js BOWK) and still cross the roof inside its corner; 12/8 polish: -48, off the bio wall a little, the roof crossing still 9+ px inside the corner at 760 wide */
   .kite[href*="scholar.google"] { --nx: 40; --ny: -30; }
   .kite[href*="github.com"] { --nx: 22; }
   .kite[href*="instagram.com"] { --nx: -24; }
@@ -213,3 +211,9 @@ svg [fill]:not([fill="none"]), .sh { stroke: none; }
 .live .kite { animation: rise .7s var(--ease) backwards; animation-delay: calc(var(--i) * 70ms); }
 .live .kite:hover, .live .kite:focus-visible { translate: -50% -42.55%; }
 .live .kite .tail, .live .kite:hover .tail { animation: none; transform: rotate(var(--tf, 0deg)) skewX(var(--tk, 0deg)); }
+/* 12/7 (refine H2, F9): a pigeon that stood down in a tall window (wind.js hides its data-fk group) stops its loop too */
+[data-fk][style*="hidden"] .lv { animation-play-state: paused; }
+/* 12/7 refine: with the wind running, reaching for a kite takes in its line (wind.js: the string pulls straight, the kite
+   steadies and swings up round its tie); it no longer grows. Keyboard focus still grows it 5%, as live, so it is easy to see */
+.live .kite:hover, .live .kite:active { scale: none; }
+.live .kite:focus-visible { scale: 1.05; }
