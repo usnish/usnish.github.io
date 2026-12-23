@@ -33,7 +33,7 @@
   .gr .lbl b { display: block; font-size: 15px; }
   .gr .lbl span { font-size: 12px; color: var(--muted); }
   .track2 { position: relative; height: 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
-    cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; overflow: visible; }
+    cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; overflow: visible; }
   .track2.locked { cursor: default; }
   .track2 .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
   .track2 .gfill { position: absolute; left: 0; top: 7px; bottom: 7px; background: repeating-linear-gradient(135deg, #c9c9c9 0 4px, #e4e4e4 4px 8px); border-radius: 3px; width: 0; }
@@ -118,6 +118,7 @@
     .age .cn { grid-column: 1 / -1; grid-row: auto; margin-top: 6px; }
   }
 </style>
+<style>@media (max-width:600px){#lede:empty{min-height:128px}#headline:empty{min-height:357px}#guess:empty{min-height:664px}#strip-intro:empty{min-height:218px}#chips:empty{min-height:94px}#strip:empty{min-height:954px}#more:empty{min-height:36px}#native-intro:empty{min-height:246px}#native:empty{min-height:445px}#lang:empty{min-height:44px}#pcards:empty{min-height:545px}#pnote:empty{min-height:146px}#age-intro:empty{min-height:245px}#age:empty{min-height:659px}#age-out:empty{min-height:179px}#tl-intro:empty{min-height:82px}#tl:empty{min-height:1375px}#change-1:empty{min-height:680px}#change-2:empty{min-height:381px}}@media (min-width:601px) and (max-width:1000px){#lede:empty{min-height:114px}#headline:empty{min-height:204px}#guess:empty{min-height:553px}#strip-intro:empty{min-height:136px}#chips:empty{min-height:44px}#strip:empty{min-height:768px}#more:empty{min-height:36px}#native-intro:empty{min-height:134px}#native:empty{min-height:336px}#lang:empty{min-height:44px}#pcards:empty{min-height:379px}#pnote:empty{min-height:83px}#age-intro:empty{min-height:163px}#age:empty{min-height:356px}#age-out:empty{min-height:112px}#tl-intro:empty{min-height:54px}#tl:empty{min-height:1040px}#change-1:empty{min-height:408px}#change-2:empty{min-height:245px}}@media (min-width:1001px){#lede:empty{min-height:114px}#headline:empty{min-height:204px}#guess:empty{min-height:553px}#strip-intro:empty{min-height:136px}#chips:empty{min-height:32px}#strip:empty{min-height:768px}#more:empty{min-height:36px}#native-intro:empty{min-height:134px}#native:empty{min-height:336px}#lang:empty{min-height:36px}#pcards:empty{min-height:207px}#pnote:empty{min-height:83px}#age-intro:empty{min-height:163px}#age:empty{min-height:356px}#age-out:empty{min-height:112px}#tl-intro:empty{min-height:54px}#tl:empty{min-height:1017px}#change-1:empty{min-height:408px}#change-2:empty{min-height:245px}}</style>
 </head>
 <body>
 <!-- site header -->
@@ -221,7 +222,9 @@
     <p><b>Caveats.</b> This page replicates CMS’s published method; CMS’s own list of each plan’s required languages sits in HPMS, is not public and may use an older census release. That could move plans near the line, but not the zero for Vietnamese, Korean, Tagalog and Arabic: <span id="closest"></span> “Speaks at home” stands in for “primary language”. The census counts everyone 5 and older, not people with Medicare, who are older and may differ in where they live and how well they speak English. Plan counts include plans that are pending. Every figure is as of the 2027 plan year and the rules in force on November 12, 2026; CMS has asked about changing the rule, so check for a 2028 proposed rule. Justice in Aging (January 2026 comment) and CMS itself (88 FR 22227, which counts contracts) have made the qualitative point that few languages meet the line; this page measures it in people, language by language. As a check, C16001 gives <span id="checklep"></span>, and Florida’s Bengali speakers in B16001 (<span id="checkbn"></span>) are in line with the “nearly 14,000, 40% with LEP” Justice in Aging cited from an earlier ACS release.</p>
     <p>Data and build script: <a href="https://github.com/usnish/usnish.github.io/tree/master/medicare-translation-line">github.com/usnish/usnish.github.io</a>.</p>
   </section>
+<p class="proj-end"><a href="/projects/">&larr; all projects</a><a href="#content">top &uarr;</a></p>
 </main>
+<div class="wl-foot" aria-hidden="true"></div>
 
 <script src="../assets/viz/d3.min.js"></script>
 <script src="../assets/viz/vizkit.js"></script>
@@ -290,11 +293,14 @@
   tracks.each(function (l) {
     const el = this;
     const at = e => { const r = el.getBoundingClientRect(); return 100 * (e.clientX - r.left) / r.width; };
-    let drag = false;
-    el.addEventListener("pointerdown", e => { if (revealed) return; drag = true; el.setPointerCapture(e.pointerId); setGuess(l, at(e)); e.preventDefault(); });
-    el.addEventListener("pointermove", e => { if (drag && !revealed) setGuess(l, at(e)); });
-    el.addEventListener("pointerup", () => { drag = false; });
-    el.addEventListener("pointercancel", () => { drag = false; });
+    let drag = false, tap = null; // a finger that goes up or down the page scrolls it; a tap or a sideways drag sets the guess
+    el.addEventListener("pointerdown", e => { if (revealed) return; if (e.pointerType === "touch") { tap = e.clientX; return; } drag = true; el.setPointerCapture(e.pointerId); setGuess(l, at(e)); e.preventDefault(); });
+    el.addEventListener("pointermove", e => {
+      if (tap != null && !drag && Math.abs(e.clientX - tap) > 5) drag = true;
+      if (drag && !revealed) setGuess(l, at(e));
+    });
+    el.addEventListener("pointerup", e => { if (tap != null && !drag && !revealed) setGuess(l, at(e)); drag = false; tap = null; });
+    el.addEventListener("pointercancel", () => { drag = false; tap = null; });
     el.addEventListener("keydown", e => {
       if (revealed) return;
       const cur = guesses.has(l) ? guesses.get(l) : 50;
@@ -540,6 +546,7 @@
     `${VK.int(ck.fl_bengali_speakers)} speakers, ${Math.round(100 * ck.fl_bengali_lep / ck.fl_bengali_speakers)}% with limited English`;
 })();
 </script>
+<script src="/assets/kite/inner/gecko.js" defer></script>
 <script src="/assets/kite/js/type.js" defer></script>
 </body>
 </html>

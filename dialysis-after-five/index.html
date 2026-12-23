@@ -53,6 +53,7 @@
   .dial .ctr2 { font-size: 12px; fill: var(--muted); }
   .grid100 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 300px; }
   .grid100 i { display: block; aspect-ratio: 1; border-radius: 3px; background: #e2e2e4; border: 2px solid transparent; }
+  .grid100 i:not(.g):not(.a) { box-shadow: inset 0 0 0 1px rgba(116, 97, 125, .3); }
   .grid100 i.g { border-color: var(--eve); background: var(--eve-soft); }
   .grid100 i.a { background: var(--eve); }
   .grid100 i.a.g { border-color: var(--eve); }
@@ -88,7 +89,7 @@
   .chartbox svg { width: 100%; height: auto; display: block; overflow: visible; }
   svg text { font-size: 12px; fill: var(--muted); }
   svg .lbl { fill: var(--fg); font-size: 12px; }
-  svg .ann { fill: var(--fg); font-size: 12px; font-weight: 600; }
+  svg .ann { fill: var(--fg); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 2.5px; stroke-linejoin: round; }
   .axis line, .axis path { stroke: var(--line); }
   .readout { font-size: 14px; min-height: 2.6em; margin: 6px 0 0; color: var(--fg); }
   .readout b.e { color: var(--eve); }
@@ -108,6 +109,7 @@
   .stats .stat { max-width: none; }
   .stat .v.e { color: var(--eve); }
 </style>
+<style>@media (max-width:600px){#headline:empty{min-height:179px}#grid100:empty{min-height:300px}#whytext:empty{min-height:544px}#chaintext:empty{min-height:272px}#dumbbell:empty{min-height:892px}#chainnote:empty{min-height:58px}#disttext:empty{min-height:163px}#diststats:empty{min-height:207px}#cdf:empty{min-height:260px}#mapnote:empty{min-height:58px}#churntext:empty{min-height:245px}#wf:empty{min-height:349px}#trend:empty{min-height:200px}#trendnote:empty{min-height:96px}}@media (min-width:601px) and (max-width:1000px){#headline:empty{min-height:102px}#grid100:empty{min-height:300px}#whytext:empty{min-height:326px}#chaintext:empty{min-height:163px}#dumbbell:empty{min-height:892px}#chainnote:empty{min-height:58px}#disttext:empty{min-height:82px}#diststats:empty{min-height:126px}#cdf:empty{min-height:320px}#mapnote:empty{min-height:38px}#churntext:empty{min-height:163px}#wf:empty{min-height:349px}#trend:empty{min-height:200px}#trendnote:empty{min-height:77px}}@media (min-width:1001px){#headline:empty{min-height:102px}#grid100:empty{min-height:300px}#whytext:empty{min-height:326px}#chaintext:empty{min-height:163px}#dumbbell:empty{min-height:892px}#chainnote:empty{min-height:58px}#disttext:empty{min-height:82px}#diststats:empty{min-height:88px}#cdf:empty{min-height:320px}#mapnote:empty{min-height:38px}#churntext:empty{min-height:163px}#wf:empty{min-height:349px}#trend:empty{min-height:200px}#trendnote:empty{min-height:77px}}</style>
 </head>
 <body>
 <!-- site header -->
@@ -249,7 +251,9 @@
     <p><b>Prior work.</b> The national share is not new: Crouch and colleagues reported that 16.0% of facilities offered late-shift services in 2020 CMS data, more often in urban than rural facilities (<a href="https://doi.org/10.1159/000537763">Am J Nephrol 2024</a>); this page’s 2020 snapshot gives <span id="chk2020"></span> of all facilities. Perez and colleagues linked evening shifts to employment at the facility level (<a href="https://doi.org/10.2215/CJN.0000000819">CJASN 2025</a>). What is new here is the patient-weighted share by state, the same-company comparison across states, the distance to an evening unit, and unit-level change since 2020. I could not find these published by KFF, its Health System Tracker, or the other policy and research sources I checked.</p>
     <p>Data and build script: <a href="https://github.com/usnish/usnish.github.io/tree/master/dialysis-after-five">github.com/usnish/usnish.github.io</a>.</p>
   </section>
+<p class="proj-end"><a href="/projects/">&larr; all projects</a><a href="#content">top &uarr;</a></p>
 </main>
+<div class="wl-foot" aria-hidden="true"></div>
 
 <script src="../assets/viz/d3.min.js"></script>
 <script src="../assets/viz/topojson-client.min.js"></script>
@@ -442,7 +446,7 @@
 
   function drawDumbbell() {
     const host = d3.select("#dumbbell").html("");
-    const W = Math.max(300, $("dumbbell").clientWidth), rh = 22, padT = 28;
+    const W = Math.max(300, $("dumbbell").clientWidth), rh = 22, padT = 32;
     const labW = W < 480 ? 92 : 140, padR = 16;
     const H = padT + rowsDB.length * rh + 24;
     const x = d3.scaleLinear().domain([0, 70]).range([labW, W - padR]);
@@ -452,7 +456,7 @@
       .call(d3.axisBottom(x).ticks(W < 480 ? 4 : 7).tickFormat(d => d + "%").tickSizeOuter(0))
       .call(g => g.select(".domain").remove());
     x.ticks(W < 480 ? 4 : 7).forEach(t => svg.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", padT - 6).attr("y2", H - 22).attr("stroke", "var(--line)"));
-    [["DaVita", "var(--dv)", -14], ["Fresenius", "var(--fr)", -2]].forEach(([c, col, dy]) => {
+    [["DaVita", "var(--dv)", -17], ["Fresenius", "var(--fr)", -2]].forEach(([c, col, dy]) => {
       const v = chainAvg.get(c).pct_units;
       svg.append("line").attr("x1", x(v)).attr("x2", x(v)).attr("y1", padT - 4).attr("y2", H - 22).attr("stroke", col).attr("stroke-dasharray", "4 3");
       svg.append("text").attr("x", x(v) + 4).attr("y", padT + dy - 4).attr("fill", col).style("fill", col).text(`${c} overall ${p0(v)}`);
@@ -560,7 +564,7 @@
 
   function drawTrend() {
     const host = d3.select("#trend").html("");
-    const W = Math.max(300, $("trend").clientWidth), H = 200, narrow = W < 480, m = { l: 40, r: narrow ? 12 : 64, t: 16, b: 28 };
+    const W = Math.max(300, $("trend").clientWidth), H = 200, narrow = W < 480, m = { l: 40, r: narrow ? 12 : 84, t: 16, b: 28 };
     const pd = d => new Date(d + "T12:00:00");
     const x = d3.scaleTime().domain(d3.extent(trend, d => pd(d.snapshot))).range([m.l, W - m.r]);
     const y = d3.scaleLinear().domain([0, 30]).range([H - m.b, m.t]);
@@ -610,6 +614,7 @@
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redraw, 150); });
 })();
 </script>
+<script src="/assets/kite/inner/gecko.js" defer></script>
 <script src="/assets/kite/js/type.js" defer></script>
 </body>
 </html>

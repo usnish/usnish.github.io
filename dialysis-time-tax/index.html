@@ -32,6 +32,7 @@
   .toggle-row label { padding: 8px 0; display: inline-block; }
   #ties { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 </style>
+<style>@media (max-width:600px){#headline:empty{min-height:204px}#stats:empty{min-height:226px}#equity:empty{min-height:462px}#bars-car:empty{min-height:234px}#bars:empty{min-height:368px}#measures:empty{min-height:117px}#mtitle:empty{min-height:45px}#rank:empty{min-height:420px}}@media (min-width:601px) and (max-width:1000px){#headline:empty{min-height:128px}#stats:empty{min-height:107px}#equity:empty{min-height:272px}#bars-car:empty{min-height:141px}#bars:empty{min-height:231px}#measures:empty{min-height:56px}#mtitle:empty{min-height:22px}#rank:empty{min-height:540px}}@media (min-width:1001px){#headline:empty{min-height:128px}#stats:empty{min-height:88px}#equity:empty{min-height:272px}#bars-car:empty{min-height:231px}#bars:empty{min-height:231px}#measures:empty{min-height:56px}#mtitle:empty{min-height:22px}#rank:empty{min-height:540px}}</style>
 </head>
 <body>
 <!-- site header -->
@@ -100,7 +101,9 @@
     <p><b>Caveats.</b> Estimates describe a typical resident of each neighborhood, not actual dialysis patients, who are older and more often Black or Hispanic than the population as a whole. Patients do not always use the nearest center (shift times, capacity, insurance and chain networks matter), and some dialyze at home instead. Connecticut county figures follow the 2020 Census counties. The map uses pre-2019 Alaska county shapes, so Chugach and Copper River are drawn together as the former Valdez-Cordova area; the ranking lists them separately.</p>
     <p>Data and build scripts: <a href="https://github.com/usnish/usnish.github.io/tree/master/dialysis-time-tax">github.com/usnish/usnish.github.io</a>.</p>
   </section>
+<p class="proj-end"><a href="/projects/">&larr; all projects</a><a href="#content">top &uarr;</a></p>
 </main>
+<div class="wl-foot" aria-hidden="true"></div>
 
 <script src="../assets/viz/d3.min.js"></script>
 <script src="../assets/viz/topojson-client.min.js"></script>
@@ -259,6 +262,7 @@
   draw();
 })();
 </script>
+<script src="/assets/kite/inner/gecko.js" defer></script>
 <script src="/assets/kite/js/type.js" defer></script>
 </body>
 </html>

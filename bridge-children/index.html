@@ -38,9 +38,9 @@
   /* guess: homes */
   .homes { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 520px; margin: 4px 0 8px; }
   .homes svg { width: 100%; height: auto; display: block; }
-  .homes .h { fill: var(--nodata); transition: fill .15s; }
-  .homes .h.on { fill: var(--warn); }
-  .homes .h.real { fill: var(--accent); }
+  .homes .h { stroke: #74617d; stroke-width: 1.6; stroke-linejoin: round; fill: var(--nodata); transition: fill .15s; }
+  .homes .h.on { fill: var(--warn); stroke: var(--warn); }
+  .homes .h.real { fill: var(--accent); stroke: var(--accent); }
   .homes .kid { fill: #fff; opacity: 0; }
   .homes .h.on + .kid, .homes .h.real + .kid { opacity: 1; }
   .slider { display: flex; align-items: center; gap: 12px; max-width: 520px; }
@@ -97,6 +97,7 @@
     .slider output { font-size: 19px; min-width: 64px; }
   }
 </style>
+<style>@media (max-width:600px){#lede:empty{min-height:306px}#tiers:empty{min-height:117px}#stats:empty{min-height:265px}#guessq:empty{min-height:109px}#homes:empty{min-height:33px}#drawlegend:empty{min-height:19px}#drawhint:empty{min-height:82px}#steps:empty{min-height:58px}#dotlegend:empty{min-height:19px}#steptext:empty{min-height:136px}#depintro:empty{min-height:109px}#depstats:empty{min-height:226px}#kidintro:empty{min-height:54px}#kidstats:empty{min-height:207px}}@media (min-width:601px) and (max-width:1000px){#lede:empty{min-height:228px}#tiers:empty{min-height:56px}#stats:empty{min-height:126px}#guessq:empty{min-height:82px}#homes:empty{min-height:51px}#drawlegend:empty{min-height:19px}#drawhint:empty{min-height:54px}#steps:empty{min-height:58px}#dotlegend:empty{min-height:19px}#steptext:empty{min-height:82px}#depintro:empty{min-height:54px}#depstats:empty{min-height:107px}#kidintro:empty{min-height:54px}#kidstats:empty{min-height:88px}}@media (min-width:1001px){#lede:empty{min-height:228px}#tiers:empty{min-height:56px}#stats:empty{min-height:126px}#guessq:empty{min-height:82px}#homes:empty{min-height:51px}#drawlegend:empty{min-height:19px}#drawhint:empty{min-height:54px}#steps:empty{min-height:58px}#dotlegend:empty{min-height:19px}#steptext:empty{min-height:82px}#depintro:empty{min-height:54px}#depstats:empty{min-height:107px}#kidintro:empty{min-height:54px}#kidstats:empty{min-height:88px}}</style>
 </head>
 <body>
 <!-- site header -->
@@ -206,7 +207,9 @@
     <p><b>Prior work.</b> A 2019 Census Bureau poster by Sandy Dietrich and Kurt Bauman (<a href="https://www.census.gov/content/dam/Census/library/working-papers/2019/demo/sehsd-wp2019-16-poster.pdf">SEHSD-WP2019-16</a>, 2017 ACS) noticed this group: 20.7% of English-fluent children aged 5–17 in homes where someone speaks another language lived where every adult spoke English less than very well. <span id="postercheck"></span> The poster studied what predicts children’s English and did not count the children, profile their ages or households, or connect them to health-care rules. KFF’s September 2026 <a href="https://www.kff.org/racial-equity-and-health-policy/overview-of-health-coverage-and-care-for-individuals-with-limited-english-proficiency/">overview of people with limited English proficiency</a> counts 28.5 million people aged 5 and older with limited English (2024 ACS), by language and state; it does not count households or the children in them, and does not mention the rule on minors. A figure of 11 million child language brokers is widely repeated but has no traceable source; it is not comparable to the count here.</p>
     <p>Data and build script: <a href="https://github.com/usnish/usnish.github.io/tree/master/bridge-children">github.com/usnish/usnish.github.io</a>.</p>
   </section>
+<p class="proj-end"><a href="/projects/">&larr; all projects</a><a href="#content">top &uarr;</a></p>
 </main>
+<div class="wl-foot" aria-hidden="true"></div>
 
 <script src="../assets/viz/d3.min.js"></script>
 <script src="../assets/viz/vizkit.js"></script>
@@ -593,6 +596,7 @@
   });
 })();
 </script>
+<script src="/assets/kite/inner/gecko.js" defer></script>
 <script src="/assets/kite/js/type.js" defer></script>
 </body>
 </html>
