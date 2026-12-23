@@ -173,9 +173,9 @@ html body main header .byline { font-size: 14px; margin: 8px 0 18px; letter-spac
 /* the foot of a page hands you back */
 .proj-end { display: flex; justify-content: space-between; margin: 34px 0 0; font: 600 15px/1 var(--wl-sans); }
 .proj-end a { padding: 12px 0; }
-html body main > .proj-end a { padding: 16px 0; color: var(--wl-ink); text-decoration: underline 1.5px; text-underline-offset: 3px; }
-html body main > .proj-end a:hover { text-decoration-thickness: 2.5px; }
-html body main > .proj-end a:focus-visible { outline: 2.4px solid var(--wl-ink); outline-offset: 2px; }
+html body:not(.wl) main > .proj-end a { padding: 16px 0; color: var(--wl-ink); text-decoration: underline 1.5px; text-underline-offset: 3px; }
+html body:not(.wl) main > .proj-end a:hover { text-decoration-thickness: 2.5px; }
+html body:not(.wl) main > .proj-end a:focus-visible { outline: 2.4px solid var(--wl-ink); outline-offset: 2px; }
 body:not(.wl) { position: relative; }
 body:not(.wl) > .wl-foot { margin-top: 96px; }   /* a strip of bare wall between the sheet and the coping */
 html body:not(.wl) main { margin-bottom: 0; padding-bottom: 28px; }
@@ -183,8 +183,8 @@ html body:not(.wl) main { margin-bottom: 0; padding-bottom: 28px; }
 /* 12/23: the house gecko (gecko.js). Colours: a pale wall gecko, a shade darker than the limewash; shadow and light as everything else here */
 .wl-gk { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
 .wl-gk path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.wl-gk .gs { fill: var(--wl-shadow-ink); opacity: .5; mix-blend-mode: multiply; transform: translate(2.8px, 1.7px); }
-.wl-gk .gsl { stroke: var(--wl-shadow-ink); opacity: .4; mix-blend-mode: multiply; transform: translate(1.5px, .9px); }
+.wl-gk .gs { fill: var(--wl-shadow-ink); opacity: .5; mix-blend-mode: multiply; transform: translate(2.2px, 1.35px); }
+.wl-gk .gsl { stroke: var(--wl-shadow-ink); opacity: .4; mix-blend-mode: multiply; transform: translate(1.2px, .75px); }
 .wl-gk .gi { stroke: var(--wl-ink); }
 .wl-gk .gf { stroke: #c79f6d; }
 .wl-gk .gb { fill: #c79f6d; }
