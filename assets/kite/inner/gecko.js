@@ -84,7 +84,10 @@
     else { lane = [m.l + 40, m.r - 40]; top0 = m.b + 34; bot0 = ft.t + 12; }
     svg.style.display = bot0 - top0 < (wide ? 200 : 24) ? 'none' : '';
     if (!placed || was !== wide || S[5][0] > vw - 16 || (wide && S[0][0] < m.r + 16) || S[0][1] > bot0 + 30 || (!wide && S[0][1] < top0 - 20)) rest0();
+    show();
   }
+  var came = !window.IntersectionObserver;   // under the sheet it stays out of sight until the page end brings it in
+  function show() { svg.style.visibility = wide || came || rm.matches ? '' : 'hidden'; }
   function rest0() {
     way = []; placed = true;
     if (wide) put((lane[0] + lane[1]) / 2, Math.min(bot0, Math.max(top0, scrollY + vh * .62)), -Math.PI / 2 - .25, 1);
@@ -172,11 +175,11 @@
   // a hand comes near: it bolts, along the wall and away
   var shy = 0;
   addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse' || rm.matches || svg.style.display || e.timeStamp < shy) return;
+    if (e.pointerType !== 'mouse' || rm.matches || svg.style.display || svg.style.visibility || e.timeStamp < shy) return;
     var dx = e.pageX - S[5][0], dy = e.pageY - S[5][1]; if (dx * dx + dy * dy > 46 * 46) return;
     flee(dx, dy, e.timeStamp);
   }, { passive: true });
-  addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' || rm.matches || svg.style.display) return; var dx = e.pageX - S[5][0], dy = e.pageY - S[5][1]; if (dx * dx + dy * dy < 44 * 44) flee(dx, dy, e.timeStamp); }, { passive: true });
+  addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' || rm.matches || svg.style.display || svg.style.visibility) return; var dx = e.pageX - S[5][0], dy = e.pageY - S[5][1]; if (dx * dx + dy * dy < 44 * 44) flee(dx, dy, e.timeStamp); }, { passive: true });
   function flee(dx, dy, t) {
     shy = t + 700; act = 0; look = flick = 0; hold = 0;
     if (wide) { var a = Math.max(top0, scrollY + 40), b = Math.min(bot0, scrollY + vh - 40), y = S[0][1] + (dy > 0 ? -1 : 1) * rnd(150, 230); if (y < a || y > b) y = S[0][1] + (dy > 0 ? 1 : -1) * rnd(170, 240); route(rnd(lane[0], lane[1]), Math.max(a, Math.min(b, y))); }
@@ -185,18 +188,18 @@
 
   // a guess is checked: it turns to the sheet and flicks its tail three times, tik tik tik
   var after = false;
-  function nod() { if (rm.matches || svg.style.display || !wide && !inView(0)) return;
+  function nod() { if (rm.matches || svg.style.display || !wide && !(came && inView(0))) return;
     if (wide && !inView(vh * .06)) { come(true); after = true; return; }
     if (way.length) { after = true; return; }
     after = false; act = 1; actAt = performance.now(); wake(); }
-  main.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#reveal, #reveal1, #reveal2, #g1btn, #g2btn, #skip, #lnext')) setTimeout(nod, 350); });
+  main.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#reveal, #reveal1, #reveal2, #g1btn, #g2btn')) setTimeout(nod, 350); });
 
   // at rest: one lazy tail flick now and then, only on screen
   (function idle() { setTimeout(function () { if (!document.hidden && !rm.matches && !raf && !svg.style.display && inView(0)) { act = 2; actAt = performance.now(); wake(); } idle(); }, rnd(9000, 21000)); })();
 
   // narrow windows: it runs in along the wall the first time the end of the page comes up
-  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { if (!es[0].isIntersecting || scrollY < 50) return; clearTimeout(rs); measure(); io.disconnect(); if (wide || rm.matches || svg.style.display) return; var x = S[0][0], y = S[0][1]; put(document.documentElement.clientWidth - 6, y - 6, Math.PI, 0); draw(); route(x, y); }, { rootMargin: '0px 0px -40px 0px' }); io.observe(foot); }
-  if (rm.addEventListener) rm.addEventListener('change', function () { way = []; act = look = flick = 0; LEGS.forEach(function (L) { L.t = 1; }); draw(); });
+  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { if (!es[0].isIntersecting || scrollY < 50) return; clearTimeout(rs); measure(); io.disconnect(); came = true; show(); if (wide || rm.matches || svg.style.display) return; var x = S[0][0], y = S[0][1]; put(document.documentElement.clientWidth - 6, y - 6, Math.PI, 0); draw(); route(x, y); }, { rootMargin: '0px 0px -40px 0px' }); io.observe(foot); }
+  if (rm.addEventListener) rm.addEventListener('change', function () { way = []; act = look = flick = 0; LEGS.forEach(function (L) { L.t = 1; }); show(); draw(); });
 
   measure();
   (window.__sky = window.__sky || {}).gecko = { nod: nod, come: come, at: function () { return { x: S[5][0], y: S[5][1], wide: wide, running: !!raf, way: way.length }; }, run: route };   // test hooks

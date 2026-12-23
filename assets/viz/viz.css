@@ -201,6 +201,7 @@ table, .tbl, .stat, .stats, .big, .k, .n, .num, select, input, button, .tip, .to
   html body main select, html body aside.panel button { min-height: 44px; padding-inline: 10px; }
   html body aside.panel select, html body aside.panel button { font-size: 14px; }
   html body main :is(.controls, .steps, .chips, .filters) button { min-height: 44px; }
+  html body main :is(#reveal, #reveal1, #reveal2, #g1btn, #g2btn, #skip, #lnext, #lang-all, #more) { min-height: 44px; }
   html body main input[type="range"] { min-height: 44px; }
   html body main input[type="checkbox"] { width: 22px; height: 22px; vertical-align: -5px; margin: 0 6px 0 0; }
   .toggle-row label { padding: 10px 0; }
