@@ -166,3 +166,29 @@ html body main header .byline { font-size: 14px; margin: 8px 0 18px; letter-spac
 @keyframes fB { 0%, 12%, 24%, 36% { opacity: 0 } 6%, 18%, 30% { opacity: 1 } }
 @keyframes fly1 { to { transform: translate(calc(270 * var(--u)), calc(-66 * var(--u))) } }
 @keyframes fly2 { 0%, 78% { transform: none } 80% { transform: translate(calc(14 * var(--u)), calc(-30 * var(--u))) } 84% { transform: translate(calc(60 * var(--u)), calc(-62 * var(--u))) } 90% { transform: translate(calc(160 * var(--u)), calc(-96 * var(--u))) } 97%, 100% { transform: translate(calc(330 * var(--u)), calc(-142 * var(--u))) } }
+
+/* ---------- 12/23: every inner page ends at our parapet, chart pages too (moved here from pages.css) ---------- */
+.wl-foot { flex: none; height: 132px; margin-top: 8px; background: var(--wl-tooth) 0 0 / 256px 256px, url("/assets/kite/inner/parapet.svg") 50% 0 / 1440px 132px repeat-x; background-blend-mode: multiply, normal; }
+@media (max-width: 760px) { .wl-foot { height: 110px; background-size: 256px 256px, 1250px 115px; background-position: 0 0, 0 0; } }
+/* the foot of a page hands you back */
+.proj-end { display: flex; justify-content: space-between; margin: 34px 0 0; font: 600 15px/1 var(--wl-sans); }
+.proj-end a { padding: 12px 0; }
+html body main > .proj-end a { padding: 16px 0; color: var(--wl-ink); text-decoration: underline 1.5px; text-underline-offset: 3px; }
+html body main > .proj-end a:hover { text-decoration-thickness: 2.5px; }
+html body main > .proj-end a:focus-visible { outline: 2.4px solid var(--wl-ink); outline-offset: 2px; }
+body:not(.wl) { position: relative; }
+body:not(.wl) > .wl-foot { margin-top: 96px; }   /* a strip of bare wall between the sheet and the coping */
+html body:not(.wl) main { margin-bottom: 0; padding-bottom: 28px; }
+
+/* 12/23: the house gecko (gecko.js). Colours: a pale wall gecko, a shade darker than the limewash; shadow and light as everything else here */
+.wl-gk { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
+.wl-gk path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wl-gk .gs { fill: var(--wl-shadow-ink); opacity: .5; mix-blend-mode: multiply; transform: translate(2.8px, 1.7px); }
+.wl-gk .gsl { stroke: var(--wl-shadow-ink); opacity: .4; mix-blend-mode: multiply; transform: translate(1.5px, .9px); }
+.wl-gk .gi { stroke: var(--wl-ink); }
+.wl-gk .gf { stroke: #c79f6d; }
+.wl-gk .gb { fill: #c79f6d; }
+.wl-gk .gd { fill: #a87f55; }
+.wl-gk .gn { fill: #7c5a3f; opacity: .62; }
+.wl-gk .ge { fill: var(--wl-ink); }
+@media (forced-colors: active), print { .wl-gk { display: none; } }

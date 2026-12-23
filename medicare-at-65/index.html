@@ -73,13 +73,13 @@
   .waf .sub { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
   .waf .big2 { font-size: 26px; font-weight: 600; line-height: 1.1; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
   .waf svg { display: block; width: 100%; height: auto; }
-  .waf rect { fill: var(--nodata); transition: fill .25s; }
+  .waf rect { stroke: #74617d; stroke-opacity: .3; stroke-width: .3; fill: var(--nodata); transition: fill .25s; }
   .waf rect.on { fill: var(--c-a3); }
   .waf.all rect.on { fill: var(--accent); }
   .steptext { font-size: 14px; max-width: 72ch; min-height: 3em; margin: 10px 0 0; }
   .steptext b { color: var(--fg); }
   .bars { grid-template-columns: minmax(120px, 210px) minmax(60px, 1fr) 52px; }
-  @media (max-width: 480px) { .bars { grid-template-columns: 116px minmax(40px, 1fr) 46px; font-size: 12px; } }
+  @media (max-width: 480px) { .bars { grid-template-columns: minmax(0, 1fr) 46px; } }
   /* language */
   .lang text { font-size: 12px; fill: var(--fg); }
   .lang .ax text { fill: var(--muted); font-size: 12px; }
@@ -231,7 +231,9 @@
     <p><b>Rules and prices.</b> Premiums: CMS, <a href="https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles">2026 Medicare Parts A &amp; B Premiums and Deductibles</a>. Eligibility: <a href="https://www.kff.org/faqs/medicare-open-enrollment-faqs/enrollment-information-for-people-new-to-medicare/can-immigrants-enroll-in-medicare/">KFF, Can immigrants enroll in Medicare?</a> and <a href="https://justiceinaging.org/older-immigrants-and-medicare/">Justice in Aging, Older Immigrants and Medicare</a>. Bills: <a href="https://www.congress.gov/bill/119th-congress/senate-bill/1506/text">S.1506</a> and <a href="https://www.congress.gov/bill/119th-congress/house-bill/3069/text">H.R.3069</a> (119th Congress). Affidavit of support: <a href="https://www.uscis.gov/i-864">USCIS, Form I-864</a>.</p>
     <p>Data and build script: <a href="https://github.com/usnish/usnish.github.io/tree/master/medicare-at-65">github.com/usnish/usnish.github.io</a>.</p>
   </section>
+<p class="proj-end"><a href="/projects/">&larr; all projects</a><a href="#content">top &uarr;</a></p>
 </main>
+<div class="wl-foot" aria-hidden="true"></div>
 
 <script src="../assets/viz/d3.min.js"></script>
 <script src="../assets/viz/vizkit.js"></script>
@@ -649,6 +651,7 @@
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { renderDraw(); renderYrs(); renderLep(); renderLang(); }, 150); });
 })();
 </script>
+<script src="/assets/kite/inner/gecko.js" defer></script>
 <script src="/assets/kite/js/type.js" defer></script>
 </body>
 </html>

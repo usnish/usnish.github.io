@@ -162,7 +162,11 @@ section.about b { color: var(--fg); font-weight: 600; }
 /* ---------- 12/2 type spec (type audit; t1d1 ruling: a 34em readable column at 17px) ----------
    "html body" prefixes so these win over each page's own <style> block. Charts, tables and stat rows keep the
    full sheet width; only running text narrows. */
-svg { font-family: -apple-system, BlinkMacSystemFont, "Avenir Next", Avenir, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+/* 12/23: chart labels in the page's own type. Alegreya Sans at the prose x-height runs narrower than the system stack it replaces, so every measured label still fits */
+svg { font-family: "Alegreya Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main svg, main svg text { font-size-adjust: .5; }
+main svg :is(g, text) { font-family: inherit; }   /* d3 writes font-family="sans-serif" on every axis */
+main { font-feature-settings: "lnum"; }   /* lining figures all through: an old-style 0 or 1 reads as a letter in "0 of 72 plans" */
 svg .tick text { font-family: inherit; }
 svg text, .bars .num, .vk-legend-ticks { font-variant-numeric: tabular-nums; }
 button, select, input { font: inherit; }
@@ -189,3 +193,15 @@ html body .wl-hd-in { max-width: none; padding-left: calc(var(--gut) + var(--pad
 
 /* 12/2: Alegreya Sans sets old-style figures by default; tables, stats, controls and tooltips get lining tabular figures */
 table, .tbl, .stat, .stats, .big, .k, .n, .num, select, input, button, .tip, .tooltip, [class*="stat"], [class*="tip"] { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- 12/23: phones and fingers ---------- */
+@media (max-width: 600px) { .stat { max-width: none; } }   /* a lone last card fills its row */
+@media (pointer: coarse) {
+  html body main select, html body aside.panel button { min-height: 44px; padding-inline: 10px; }
+  html body aside.panel select, html body aside.panel button { font-size: 14px; }
+  html body main :is(.controls, .steps, .chips, .filters) button { min-height: 44px; padding-inline: 14px; }
+  html body main input[type="range"] { min-height: 44px; }
+  html body main input[type="checkbox"] { width: 22px; height: 22px; vertical-align: -5px; margin: 0 6px 0 0; }
+  .toggle-row label { padding: 10px 0; }
+  main :is(p, cite, li, td, blockquote) > a:not([class]) { padding-block: 4px; }   /* the whole line is the target */
+}

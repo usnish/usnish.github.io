@@ -88,7 +88,7 @@
   .chartbox svg { width: 100%; height: auto; display: block; overflow: visible; }
   svg text { font-size: 12px; fill: var(--muted); }
   svg .lbl { fill: var(--fg); font-size: 12px; }
-  svg .ann { fill: var(--fg); font-size: 12px; font-weight: 600; }
+  svg .ann { fill: var(--fg); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
   .axis line, .axis path { stroke: var(--line); }
   .readout { font-size: 14px; min-height: 2.6em; margin: 6px 0 0; color: var(--fg); }
   .readout b.e { color: var(--eve); }
@@ -249,7 +249,9 @@
     <p><b>Prior work.</b> The national share is not new: Crouch and colleagues reported that 16.0% of facilities offered late-shift services in 2020 CMS data, more often in urban than rural facilities (<a href="https://doi.org/10.1159/000537763">Am J Nephrol 2024</a>); this page’s 2020 snapshot gives <span id="chk2020"></span> of all facilities. Perez and colleagues linked evening shifts to employment at the facility level (<a href="https://doi.org/10.2215/CJN.0000000819">CJASN 2025</a>). What is new here is the patient-weighted share by state, the same-company comparison across states, the distance to an evening unit, and unit-level change since 2020. I could not find these published by KFF, its Health System Tracker, or the other policy and research sources I checked.</p>
     <p>Data and build script: <a href="https://github.com/usnish/usnish.github.io/tree/master/dialysis-after-five">github.com/usnish/usnish.github.io</a>.</p>
   </section>
+<p class="proj-end"><a href="/projects/">&larr; all projects</a><a href="#content">top &uarr;</a></p>
 </main>
+<div class="wl-foot" aria-hidden="true"></div>
 
 <script src="../assets/viz/d3.min.js"></script>
 <script src="../assets/viz/topojson-client.min.js"></script>
@@ -442,7 +444,7 @@
 
   function drawDumbbell() {
     const host = d3.select("#dumbbell").html("");
-    const W = Math.max(300, $("dumbbell").clientWidth), rh = 22, padT = 28;
+    const W = Math.max(300, $("dumbbell").clientWidth), rh = 22, padT = 32;
     const labW = W < 480 ? 92 : 140, padR = 16;
     const H = padT + rowsDB.length * rh + 24;
     const x = d3.scaleLinear().domain([0, 70]).range([labW, W - padR]);
@@ -452,7 +454,7 @@
       .call(d3.axisBottom(x).ticks(W < 480 ? 4 : 7).tickFormat(d => d + "%").tickSizeOuter(0))
       .call(g => g.select(".domain").remove());
     x.ticks(W < 480 ? 4 : 7).forEach(t => svg.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", padT - 6).attr("y2", H - 22).attr("stroke", "var(--line)"));
-    [["DaVita", "var(--dv)", -14], ["Fresenius", "var(--fr)", -2]].forEach(([c, col, dy]) => {
+    [["DaVita", "var(--dv)", -17], ["Fresenius", "var(--fr)", -2]].forEach(([c, col, dy]) => {
       const v = chainAvg.get(c).pct_units;
       svg.append("line").attr("x1", x(v)).attr("x2", x(v)).attr("y1", padT - 4).attr("y2", H - 22).attr("stroke", col).attr("stroke-dasharray", "4 3");
       svg.append("text").attr("x", x(v) + 4).attr("y", padT + dy - 4).attr("fill", col).style("fill", col).text(`${c} overall ${p0(v)}`);
@@ -610,6 +612,7 @@
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redraw, 150); });
 })();
 </script>
+<script src="/assets/kite/inner/gecko.js" defer></script>
 <script src="/assets/kite/js/type.js" defer></script>
 </body>
 </html>
